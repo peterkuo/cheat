@@ -75,3 +75,9 @@ node tools/publish-app.mjs cheat --sync --queue
 
 ## 已知限制與下一步
 - 冷卻結束後依上述一鍵補發布指令建倉、啟用 Pages、同步 Local 與 `webApps` 目錄（並可選擇通過 `Beta` 轉正前之 Persona QA）。
+
+## 補推與公開上架紀錄（2026-12-26）
+- **GitHub 儲存庫**：[peterkuo/cheat](https://github.com/peterkuo/cheat)（public，`main`）
+- **正式網址 / Pages**：[https://peterkuo.github.io/cheat/](https://peterkuo.github.io/cheat/)（`main` / `/` 已啟用）
+- **交付版本**：`v001`（程式提交 `32ca3216eb26b7dd4c40acbaa2b6fc5db4fdca8a`，純交接紀錄不升版）
+- **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
