@@ -40,7 +40,8 @@
   function filterSpectatorMessage(msg) {
     if (!msg || typeof msg !== 'object') return null;
     if (root.MentalPoker && !root.MentalPoker.sanitizeForSpectator(msg)) return null;
-    if (msg.type === 'private_hand' || msg.type === 'bluff_secret_cards' || msg.type === 'mp_key_handover') return null;
+    if (msg.type === 'private_hand' || msg.type === 'mp_hand_private' || msg.type === 'bluff_secret_cards' || msg.type === 'mp_key_handover') return null;
+    if (msg.type === 'mp_card_key' && msg.scope !== 'public') return null;
     if (msg.type === 'game_action' && msg.action === 'play') {
       const safe = {};
       for (const k of ['type', 'seat', 'action', 'claimedRank', 'count', 'turnNo', 'msgId', 'fromPeer', 'roomCode']) {
@@ -48,13 +49,35 @@
       }
       return safe;
     }
-    if (msg.type === 'state_sync' && msg.publicOnly !== true) {
+    if (msg.type === 'state_sync') {
       const safe = Object.assign({}, msg);
-      delete safe.hands;
-      delete safe.pile;
-      delete safe.secretCards;
-      delete safe.myHand;
-      delete safe.burned;
+      const isEnded = safe.phase === 'ended';
+      for (const secretKey of ['initialHands', 'pile', 'secretCards', 'myHand', 'burned', 'deck', 'wall', 'stock', 'seed', 'myTruePlayedBySeat', 'undoStack', 'redoStack', 'proof', 'processedReqIds']) {
+        delete safe[secretKey];
+      }
+      if (!isEnded) {
+        delete safe.hands;
+        delete safe.showdownHands;
+        if (safe.lastPlay && typeof safe.lastPlay === 'object') {
+          safe.lastPlay = Object.assign({}, safe.lastPlay, { cards: null });
+        }
+      }
+      if (Array.isArray(safe.log) && !isEnded) {
+        safe.log = safe.log.map(ev => {
+          if (!ev || typeof ev !== 'object') return ev;
+          if (ev.type === 'play' && 'cards' in ev) {
+            const copy = Object.assign({}, ev);
+            delete copy.cards;
+            return copy;
+          }
+          if (ev.type === 'burn' && safe.rules?.burnVisibility !== 'public' && 'burnedCards' in ev) {
+            const copy = Object.assign({}, ev);
+            delete copy.burnedCards;
+            return copy;
+          }
+          return ev;
+        });
+      }
       safe.handCounts = Array.isArray(safe.handCounts) ? safe.handCounts.slice() : [];
       safe.knownOpponentCards = Array.isArray(safe.knownOpponentCards) ? safe.knownOpponentCards.slice() : [];
       return safe;
@@ -64,11 +87,16 @@
 
   // Also sanitize peer broadcast for face-down play (only count + claimed rank go on wire!)
   function sanitizeFaceDownPlayEnvelope(msg) {
-    if (!msg || msg.type !== 'game_action' || msg.action !== 'play') return msg;
-    const safe = Object.assign({}, msg);
-    delete safe.cards;
-    delete safe.cardIds;
-    return safe;
+    if (!msg || typeof msg !== 'object') return msg;
+    if (msg.type === 'game_action' && msg.action === 'play') {
+      const safe = Object.assign({}, msg);
+      delete safe.cards;
+      delete safe.cardIds;
+      delete safe.seed;
+      delete safe.proof;
+      return safe;
+    }
+    return msg;
   }
 
   class PeerTransport {
@@ -372,14 +400,27 @@
 
     close() {
       this.closed = true;
-      if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
+      if (this.heartbeatTimer) { clearInterval(this.heartbeatTimer); this.heartbeatTimer = null; }
       for (const entry of this.conns.values()) {
         try { entry.close(); } catch { /* ignore */ }
       }
       this.conns.clear();
       this.spectatorIds.clear();
-      if (this.bc) { try { this.bc.close(); } catch { /* ignore */ } this.bc = null; }
-      if (this.ws) { try { this.ws.close(); } catch { /* ignore */ } this.ws = null; }
+      this.seenMsgIds.clear();
+      if (this.bc) {
+        try { this.bc.onmessage = null; this.bc.close(); } catch { /* ignore */ }
+        this.bc = null;
+      }
+      if (this.ws) {
+        try {
+          this.ws.onopen = null;
+          this.ws.onmessage = null;
+          this.ws.onerror = null;
+          this.ws.onclose = null;
+          this.ws.close();
+        } catch { /* ignore */ }
+        this.ws = null;
+      }
     }
   }
 

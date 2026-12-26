@@ -81,3 +81,17 @@ node tools/publish-app.mjs cheat --sync --queue
 - **正式網址 / Pages**：[https://peterkuo.github.io/cheat/](https://peterkuo.github.io/cheat/)（`main` / `/` 已啟用）
 - **交付版本**：`v001`（程式提交 `32ca3216eb26b7dd4c40acbaa2b6fc5db4fdca8a`，純交接紀錄不升版）
 - **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
+
+## 七點式靜態 QA 審查與 1,000 局無頭壓測（2026-12-26）
+- **修復範圍（12 項最小局部 Diff，未升版）**：
+  - `cheat-core.js`（3 項）：`applyAction` 補齊 `reqId` 冪等（上限 128）、單調 `seq` 亂序丟棄與 `controllerEpoch` 防護且置於 `phase === 'ended'` 前；`resolveChallenge` 補齊 `lp.cards` 型別防護並清除全席舊 `knownOpponentCards`；`claimedRank` 禁用寬鬆 `Number()` 強轉（防 `null`/`''`/`false`/`true` 穿透）與 `turn_limit` 清空 `challengeQueue`。
+  - `p2p-net.js`（1 項）：`filterSpectatorMessage` 不再信任 `publicOnly === true` 旗標，無條件剝除機密欄位與非終局 `lastPlay.cards`/`log` 暗牌並內建 `mp_hand_private`/`mp_card_key` 黑名單，`sanitizeFaceDownPlayEnvelope` 增刪 `seed`/`proof`，`PeerTransport.close()` 完整清理 `heartbeatTimer`/監聽器/`seenMsgIds`。
+  - `app.js`（8 項）：(1) 客端 `commitAction` 改僅送 `player_intent` 不再於脫敏快照上跑本地規則引擎；(2) 房主 `commitAction` 移除 `!fromRemote` 封鎖確保客端動作後必廣播同步；(3) 房主 `onMessage` 接收 `fromPeer` 並以 `Number.isInteger(senderSeat)` 驗證 `player_intent`/`undo_request`/`mp_key_handover` 權限，進出席與離線補清計時器並遞增 `controllerEpoch`；(4) `syncP2PState`/`applyRemoteStateSync` 補 `(roundNo, seq)` 單調過濾、他家空手牌、終局 `showdownHands` 與公開追蹤欄位同步，客端禁按 `newRoundBtn`/`resultNextBtn` 分叉；(5) `disconnectP2P`/`applyModeFromDialog`/`importRecordFromTextarea` 補齊 `clearTimers()` 與座位／狀態重設；(6) `applyUndoNow`/`performForward` 維持單調 `seq` 並遞增 `controllerEpoch` 與同步房主狀態；(7) `renderCenterStage` 遵守 `#passCurtain` 遮罩防洩漏；(8) 全域 `keydown` `?` 先檢查 `dialog[open]` 防 `InvalidStateError`。
+- **新增工具**：`tools/state-test.mjs`（匯入 `../../webapp-kit/tools/shared-invariants.mjs`，覆蓋 5 組規則配置、10% 重複 `reqId`、10% 舊 `seq`、5% `controllerEpoch` 切換、每 5 步序列化往返與資訊隔離、52 張守恆／零和無 `-0`、每 100 局記憶體檢查）。
+- **驗收結果（全部 0 error）**：
+  - `node tools/state-test.mjs` → `PASS: [cheat] 1000 games, 0 errors`
+  - `node tools/offline.mjs` → 完成重建 `offline.html`
+  - `node --test tools/verify.mjs` → `17/17 PASS`
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\cheat` → `0 error(s), 0 warn(s)`
+  - 回歸測試：`test-differential.mjs`（2,000 局 / 297,026 動作 / 0 差異）、`test-properties.mjs`（1,800 次零偷窺 / 60/60 牌譜）、`test-mutation.mjs`（12/12 KILLED）、`test-crypto-p2p.mjs`（PASS）、`test-e2e-edge.mjs`（雙視窗／手機／P2P／RTL／離線檔 0 error）
+- `[KNOWN_BUGS_CANDIDATE]` [P2P 房主漏廣播客端動作] 房主套用遠端 `player_intent` 時沿用 `fromRemote=true` 並把 `broadcast`/`sync_state` 包在 `if (!fromRemote)` 內，導致客端首手出牌後全房永久凍結 -> 房主權威端套用合法動作後一律廣播並同步快照，僅客端禁止對遠端快照重複回送或本地推進。

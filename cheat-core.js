@@ -234,7 +234,11 @@
       scores: st.scores.slice(),
       log,
       challengeReturnTurn: st.challengeReturnTurn,
-      challengeReturnRank: st.challengeReturnRank
+      challengeReturnRank: st.challengeReturnRank,
+      seq: Number.isInteger(st.seq) ? st.seq : 0,
+      roundNo: Number.isInteger(st.roundNo) ? st.roundNo : 1,
+      controllerEpoch: Number.isInteger(st.controllerEpoch) ? st.controllerEpoch : 0,
+      processedReqIds: Array.isArray(st.processedReqIds) ? st.processedReqIds.slice() : []
     };
   }
 
@@ -320,7 +324,11 @@
       scores: new Array(n).fill(0),
       log: [],
       challengeReturnTurn: 0,
-      challengeReturnRank: null
+      challengeReturnRank: null,
+      seq: 0,
+      roundNo: Number.isInteger(o.roundNo) ? o.roundNo : 1,
+      controllerEpoch: Number.isInteger(o.controllerEpoch) ? o.controllerEpoch : 0,
+      processedReqIds: []
     };
 
     if (rules.autoDiscardQuads) {
@@ -399,7 +407,7 @@
 
   function resolveChallenge(st, challengerSeat) {
     const lp = st.lastPlay;
-    if (!lp) throw new Error('No last play to challenge');
+    if (!lp || !Array.isArray(lp.cards)) throw new Error('No last play to challenge');
     const target = lp.seat;
     const cards = lp.cards.slice();
     const isBluff = isPlayBluff(cards, lp.rank);
@@ -417,8 +425,10 @@
       st.bluffStats[target].honestCaught++;
     }
 
-    // Remove revealed cards from target's knownOpponentCards before re-adding to loser
-    for (const c of cards) removeKnownCard(st, target, c);
+    // Remove revealed cards from all seats' knownOpponentCards before re-adding to loser
+    for (const c of cards) {
+      for (let s = 0; s < st.rules.playerCount; s++) removeKnownCard(st, s, c);
+    }
 
     // Transfer entire discard pile to loser
     const taken = st.pile.slice();
@@ -503,19 +513,40 @@
   }
 
   function applyAction(state, action) {
+    if (!action || typeof action !== 'object') throw new Error('Invalid action');
+
+    // Idempotency, stale-seq, and controllerEpoch guards MUST run before phase==='ended'
+    if (typeof action.reqId === 'string' && action.reqId.length > 0 &&
+        Array.isArray(state.processedReqIds) && state.processedReqIds.indexOf(action.reqId) !== -1) {
+      return cloneState(state);
+    }
+    if (typeof action.seq === 'number' && Number.isInteger(action.seq) && action.seq < (state.seq || 0)) {
+      return cloneState(state);
+    }
+    if (typeof action.controllerEpoch === 'number' && Number.isInteger(action.controllerEpoch) &&
+        action.controllerEpoch !== (state.controllerEpoch || 0)) {
+      return cloneState(state);
+    }
+
     const st = cloneState(state);
     if (st.phase === 'ended') throw new Error('Game already ended');
-    if (!action || typeof action !== 'object') throw new Error('Invalid action');
 
     const active = activeSeatForState(st);
     const seat = action.seat !== undefined ? action.seat : active;
     if (seat !== active) throw new Error('Not seat ' + seat + ' turn (expected ' + active + ')');
+
+    st.seq = (st.seq || 0) + 1;
+    if (typeof action.reqId === 'string' && action.reqId.length > 0) {
+      st.processedReqIds.push(action.reqId);
+      if (st.processedReqIds.length > 128) st.processedReqIds = st.processedReqIds.slice(-128);
+    }
 
     st.turnNo++;
     if (st.turnNo > MAX_ACTIONS_PER_ROUND) {
       st.phase = 'ended';
       st.winner = -1;
       st.endReason = 'turn_limit';
+      st.challengeQueue = [];
       applyScoresForWinner(st, -1);
       return st;
     }
@@ -590,8 +621,8 @@
       } else if (st.lastPlay !== null) {
         claimedRank = st.currentRank;
       } else {
-        claimedRank = Number(action.claimedRank);
-        if (!Number.isInteger(claimedRank) || claimedRank < 0 || claimedRank > 12) {
+        claimedRank = action.claimedRank;
+        if (typeof claimedRank !== 'number' || !Number.isInteger(claimedRank) || claimedRank < 0 || claimedRank > 12) {
           throw new Error('Invalid claimed rank: ' + action.claimedRank);
         }
       }
@@ -753,7 +784,10 @@
       myTruePlayedInPile,
       bluffStats: state.bluffStats.map(b => Object.assign({}, b)),
       scores: state.scores.slice(),
-      log: safeLog
+      log: safeLog,
+      seq: Number.isInteger(state.seq) ? state.seq : 0,
+      roundNo: Number.isInteger(state.roundNo) ? state.roundNo : 1,
+      controllerEpoch: Number.isInteger(state.controllerEpoch) ? state.controllerEpoch : 0
     };
   }
 
