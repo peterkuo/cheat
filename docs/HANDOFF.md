@@ -95,3 +95,19 @@ node tools/publish-app.mjs cheat --sync --queue
   - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\cheat` → `0 error(s), 0 warn(s)`
   - 回歸測試：`test-differential.mjs`（2,000 局 / 297,026 動作 / 0 差異）、`test-properties.mjs`（1,800 次零偷窺 / 60/60 牌譜）、`test-mutation.mjs`（12/12 KILLED）、`test-crypto-p2p.mjs`（PASS）、`test-e2e-edge.mjs`（雙視窗／手機／P2P／RTL／離線檔 0 error）
 - `[KNOWN_BUGS_CANDIDATE]` [P2P 房主漏廣播客端動作] 房主套用遠端 `player_intent` 時沿用 `fromRemote=true` 並把 `broadcast`/`sync_state` 包在 `if (!fromRemote)` 內，導致客端首手出牌後全房永久凍結 -> 房主權威端套用合法動作後一律廣播並同步快照，僅客端禁止對遠端快照重複回送或本地推進。
+
+## 產品評審團修繕與升版（`v002`，2026-12-26）
+- **修繕依據**：`docs/REVIEW.md`（原評分 76）之關鍵 Bug 與 Top 3 高槓桿建議，並落實 `R098`、`R099`、`R100`。
+- **主要變更**：
+  1. **Top 1｜P2P 抓吹牛／悔棋／SRA 補完**：補完 P2P 訪客 `Call Bluff!` 端到端實測、訪客端翻牌動畫同步（`lastReveal` 偵測）、P2P 雙向悔棋請求與同意／拒絕協定（`undo_request` / `undo_response` / `undo_result`，訪客 `turnNo > 0` 即可發起）、房主抓包時即時寫入 `revealSlotRecords` 並呼叫 `MP.releaseSlotBundle`／`verifyBluffChallengeReveal` 核對原始槽位，且更新 `p2pCryptoNote` 誠實說明房主託管公平洗牌＋257-bit SRA 驗證。
+  2. **Top 2｜手機牌桌首屏導覽與 44px 熱區**：改寫手機版（`<= 959px`）`.pane-side { display: contents }`，讓 `.side-toolbar`（`↶ 悔棋 │ ↷ 前進`、`◎ 評估`、`↺ 新一局`、`☰ 模式`）常駐顯示於手機牌桌頂端不需切分頁；手機頂欄 `.icon-btn` 放大至 `44×44px`、`.brand-row` 改兩行排布防 `390px` 截字；零 AI 座位時自動隱藏 `#levelSelect`；手機切換 `◎ 評估` 時停留當前分頁不強迫跳離牌桌。
+  3. **Top 3｜牌桌減肥與復盤強化**：將常駐 13 顆 `#rankPickerBar` 改為摺疊式「宣言膠囊（`#rankPillBtn`）＋展開 7×2 大網格（手機 `≥44px`）」；移除重複的 `#hintBtn` 與 `#modeDialog` 內重複外觀設定（統一留於「？」說明頁）；將 `#sortBtn` 移至手牌列右上角、未選牌時隱藏 `#clearSelBtn`、`#callBluffBtn` 僅於可抓時高亮紅底；`renderLog()` 抓包紀錄補印實際翻出牌面 `[...]`；結算關掉看紀錄後提供 `#showResultBtn` 隨時重開；`#resetScoreBtn` 加入兩段防誤觸確認（R099）。
+  4. **版號與離線檔**：`version.js` 升版至 `v002` 並重建 `offline.html`。
+- **驗收結果（全部 PASS）**：
+  - `node tools/offline.mjs` → 重建 `offline.html`
+  - `node --test tools/verify.mjs` → `17/17 PASS`
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs cheat` → `0 error(s), 0 warn(s)`
+  - `node tools/test-crypto-p2p.mjs` → `PASS`
+  - `node tools/test-properties.mjs` → `PASS`（52 張守恆、10/10 殘局、1,800 零偷窺、60/60 牌譜）
+  - `node tools/test-e2e-edge.mjs` → `PASS`（含手機牌桌工具列可見、44px 熱區、宣言膠囊展開收合、翻牌紀錄、P2P 訪客實點抓吹牛同步，0 錯誤）
+  - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs cheat` → `5/5 gates PASS`

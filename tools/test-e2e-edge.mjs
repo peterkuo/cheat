@@ -160,6 +160,8 @@ try {
   await desk.client.eval(`document.getElementById('callBluffBtn').click()`);
   await wait(250);
   assert.equal(await desk.client.eval(`document.getElementById('revealStrip').hidden`), false, 'Bluff reveal strip must show!');
+  const challengeLogTxt = await desk.client.eval(`document.getElementById('moveLog').textContent`);
+  assert.match(challengeLogTxt, /\[[^\]]+\]/, 'Challenge moveLog must include revealed cards!');
 
   // Switch to 3-player preset & verify seat3 hidden + 17/18 cards
   await desk.client.eval(`window.CheatApp.setRulesPreset('three')`);
@@ -224,6 +226,38 @@ try {
   const mOverflow0 = await mob.client.eval(`document.documentElement.scrollWidth - window.innerWidth`);
   assert.ok(mOverflow0 <= 0, `Mobile table overflow: ${mOverflow0}px`);
 
+  // Verify Top 2 & Top 3 on mobile table tab: toolbar visible, 44px icon buttons, collapsible rank pill
+  const mobUx = await mob.client.eval(`(() => {
+    const rMode = document.getElementById('modeBtn').getBoundingClientRect();
+    const rUndo = document.getElementById('undoBtn').getBoundingClientRect();
+    const rNew = document.getElementById('newRoundBtn').getBoundingClientRect();
+    const rShare = document.getElementById('shareBtn').getBoundingClientRect();
+    const rHelp = document.getElementById('help').getBoundingClientRect();
+    const barHiddenBefore = document.getElementById('rankPickerBar').hidden;
+    document.getElementById('rankPillBtn').click();
+    const barHiddenAfter = document.getElementById('rankPickerBar').hidden;
+    const chip = document.querySelector('#rankPickerBar .rank-chip');
+    const chipH = chip ? chip.getBoundingClientRect().height : 0;
+    if (chip) chip.click();
+    const barHiddenClosed = document.getElementById('rankPickerBar').hidden;
+    return {
+      modeVisible: rMode.width > 0 && rMode.height > 0,
+      undoVisible: rUndo.width > 0 && rUndo.height > 0,
+      newVisible: rNew.width > 0 && rNew.height > 0,
+      shareSize: Math.min(rShare.width, rShare.height),
+      helpSize: Math.min(rHelp.width, rHelp.height),
+      barHiddenBefore, barHiddenAfter, barHiddenClosed, chipH
+    };
+  })()`);
+  assert.equal(mobUx.modeVisible, true, 'Mobile table must show Mode button');
+  assert.equal(mobUx.undoVisible, true, 'Mobile table must show Undo button');
+  assert.equal(mobUx.newVisible, true, 'Mobile table must show New button');
+  assert.ok(mobUx.shareSize >= 44 && mobUx.helpSize >= 44, `Mobile icon buttons must be >=44px (${mobUx.shareSize}/${mobUx.helpSize})`);
+  assert.equal(mobUx.barHiddenBefore, true, 'Rank picker grid must start collapsed');
+  assert.equal(mobUx.barHiddenAfter, false, 'Rank picker grid must open on pill click');
+  assert.ok(mobUx.chipH >= 44, `Mobile rank chip height must be >=44px (got ${mobUx.chipH})`);
+  assert.equal(mobUx.barHiddenClosed, true, 'Rank picker grid must close after picking rank');
+
   // Click first card in hand to select it
   await mob.client.eval(`document.querySelector('#playerHand .card-btn').click()`);
   await wait(80);
@@ -255,6 +289,22 @@ try {
   assert.equal(gs.room, 'CH77');
   assert.equal(hs.cryptoVerified, true, 'Host SRA proof must verify');
   assert.equal(gs.handCount, 13, 'Guest must receive 13 private cards');
+
+  // Verify Top 1: Host plays 1 card, then Guest clicks Call Bluff! without crashing & syncs!
+  await host.client.eval(`document.querySelector('#playerHand .card-btn').click(); document.getElementById('playBtn').click()`);
+  await wait(450);
+  const guestCanCall = await guest.client.eval(`!document.getElementById('callBluffBtn').disabled`);
+  assert.equal(guestCanCall, true, 'Guest must be able to click Call Bluff after host plays');
+  await guest.client.eval(`document.getElementById('callBluffBtn').click()`);
+  await wait(500);
+  const afterCall = await guest.client.eval(`({
+    revealShown: !document.getElementById('revealStrip').hidden,
+    pileCount: window.CheatApp.getState().pileCount,
+    logText: document.getElementById('moveLog').textContent
+  })`);
+  assert.equal(afterCall.revealShown, true, 'Guest must see reveal strip after calling bluff');
+  assert.equal(afterCall.pileCount, 0, 'Pile must clear after challenge resolves');
+  assert.match(afterCall.logText, /\[[^\]]+\]/, 'Guest challenge log must show revealed cards');
 
   // ---- 4. Extreme locales (de & ar RTL) layout check ----
   const rtlTab = await openTab(url + '?lang=ar');

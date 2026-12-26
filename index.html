@@ -36,7 +36,7 @@
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Cheat Bluff Poker</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -97,7 +97,10 @@
 
           <!-- Center Bluff Stage: Current Claim + Thick Stacked Pile + Reveal Flip Stage -->
           <div class="board-wrap">
-            <div id="turnBanner" class="turn-banner" role="status" aria-live="polite">Your turn</div>
+            <div class="turn-banner-row">
+              <div id="turnBanner" class="turn-banner" role="status" aria-live="polite">Your turn</div>
+              <button id="showResultBtn" type="button" class="mini-btn result-reopen-btn" data-text="showResult" hidden>Result</button>
+            </div>
 
             <div class="claim-stage" id="claimStage">
               <div class="pile-visual-wrap" aria-label="Center discard pile">
@@ -138,22 +141,26 @@
                 <span class="seat-role" id="seat0Role">Human</span>
                 <span class="seat-count" id="seat0Count" dir="ltr">13</span>
               </div>
-              <span id="selectionPreview" class="combo-preview" aria-live="polite"></span>
+              <div class="self-meta-right">
+                <span id="selectionPreview" class="combo-preview" aria-live="polite"></span>
+                <button id="sortBtn" type="button" class="mini-btn self-sort-btn" data-text="sortRank">By Rank</button>
+              </div>
             </div>
 
-            <!-- Free-Declare Rank Picker (A..K) -->
-            <div id="rankPickerBar" class="rank-picker-bar" role="group" aria-label="Declared rank"></div>
+            <!-- Collapsible Declared Rank Pill + 13-Rank Picker Grid -->
+            <div id="rankPickerWrap" class="rank-picker-wrap">
+              <button id="rankPillBtn" type="button" class="rank-pill-btn" aria-expanded="false" aria-controls="rankPickerBar"></button>
+              <div id="rankPickerBar" class="rank-picker-bar" role="group" aria-label="Declared rank" hidden></div>
+            </div>
 
             <div id="playerHand" class="player-hand" role="group" aria-label="Your hand"></div>
 
-            <!-- Action Row (Big prominent Call Bluff! button) -->
+            <!-- Action Row (Focused core actions) -->
             <div class="hand-actions">
-              <button id="callBluffBtn" type="button" class="act-btn danger call-btn" data-text="actCallBluff">Call Bluff!</button>
+              <button id="callBluffBtn" type="button" class="act-btn call-btn" data-text="actCallBluff">Call Bluff!</button>
               <button id="playBtn" type="button" class="act-btn primary" data-text="actPlayFaceDown">Play Down</button>
-              <button id="passBtn" type="button" class="act-btn warn" data-text="actPass">Pass</button>
-              <button id="hintBtn" type="button" class="act-btn" data-text="hint">Hint</button>
-              <button id="sortBtn" type="button" class="act-btn" data-text="sortRank">By Rank</button>
-              <button id="clearSelBtn" type="button" class="act-btn subtle" data-text="deselect">Clear</button>
+              <button id="passBtn" type="button" class="act-btn" data-text="actPass">Pass</button>
+              <button id="clearSelBtn" type="button" class="act-btn subtle" data-text="deselect" hidden>Clear</button>
             </div>
           </div>
 
@@ -364,21 +371,6 @@
           <label class="switch-row"><input id="rLastCardChallenge" type="checkbox" checked><span data-text="ruleLastChallenge">Last-hand must allow challenge</span></label>
         </div>
       </div>
-
-      <div class="form-section">
-        <h3 data-text="appearance">Appearance</h3>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="feltTheme">Table felt</span>
-            <select id="feltSelect" class="ctrl-select">
-              <option value="pine" data-text="feltPine">Pine Green</option>
-              <option value="linen" data-text="feltLinen">Warm Linen</option>
-              <option value="navy" data-text="feltNavy">Deep Navy</option>
-              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="fourColorToggle" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
-        </div>
-      </div>
     </div>
     <div class="modal-actions">
       <button id="applyModeBtn" type="button" class="act-btn primary" data-text="applyStart">Apply &amp; Start</button>
@@ -492,7 +484,7 @@
       <footer class="help-footer">
         <p data-text="author"></p>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=cheat&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / suggestion / wish</a>
+        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=cheat&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / suggestion / wish</a>
         <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>

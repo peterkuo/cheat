@@ -82,6 +82,7 @@
     sortBySuit: Boolean(prefs.sortBySuit),
     selectedCards: [],
     chosenRank: 0,
+    rankPickerOpen: false,
     state: null,
     history: [],
     historyIdx: -1,
@@ -91,14 +92,21 @@
     aiTimer: null,
     revealTimer: null,
     showRevealUntil: 0,
+    lastRevealKey: '',
+    resultDismissed: false,
+    resetArmed: false,
+    resetConfirmTimer: null,
     curtainSeat: -1,
     curtainUnlocked: true,
     activePuzzleId: null,
     cryptoProtocol: null,
     cryptoVerified: false,
     seatInitialSlots: null,
+    cardToSlot: null,
     revealSlotRecords: [],
     pendingUndoFromSeat: -1,
+    pendingUndoIsP2P: false,
+    pendingUndoRequesterPeer: null,
     roundCounter: 1,
     p2pSyncedSeq: -1,
     p2pSyncedRound: -1,
@@ -151,7 +159,7 @@
 
   function savePrefs() {
     prefs.felt = document.documentElement.dataset.felt || 'pine';
-    prefs.fourColor = Boolean(el('fourColorToggle')?.checked);
+    prefs.fourColor = Boolean(el('helpFourColor')?.checked);
     prefs.sortBySuit = app.sortBySuit;
     prefs.aiLevel = Number(el('levelSelect')?.value) || 4;
     prefs.evalOn = app.evalOn;
@@ -260,12 +268,10 @@
   function applyFelt(felt) {
     const ok = ['pine', 'linen', 'navy', 'dark'].includes(felt) ? felt : 'pine';
     document.documentElement.dataset.felt = ok;
-    if (el('feltSelect')) el('feltSelect').value = ok;
     if (el('helpFeltSelect')) el('helpFeltSelect').value = ok;
   }
 
   function syncFourColor(on) {
-    if (el('fourColorToggle')) el('fourColorToggle').checked = Boolean(on);
     if (el('helpFourColor')) el('helpFourColor').checked = Boolean(on);
     prefs.fourColor = Boolean(on);
     savePrefs();
@@ -309,6 +315,9 @@
     const o = opts || {};
     app.selectedCards = [];
     app.hintCards = [];
+    app.rankPickerOpen = false;
+    app.resultDismissed = false;
+    app.lastRevealKey = '';
     app.activePuzzleId = o.puzzleId || null;
     app.cryptoVerified = false;
     app.revealSlotRecords = [];
@@ -445,8 +454,22 @@
     pushSnapshot(next);
     app.selectedCards = [];
     app.hintCards = [];
+    app.rankPickerOpen = false;
+    if (next.phase !== 'ended') app.resultDismissed = false;
 
     if (action.type === 'call' && next.lastReveal) {
+      if (app.cryptoProtocol && app.cardToSlot && Array.isArray(next.lastReveal.cards)) {
+        const slots = next.lastReveal.cards.map(c => app.cardToSlot.get(c)).filter(Number.isInteger);
+        if (slots.length === next.lastReveal.cards.length) {
+          app.revealSlotRecords.push({ slots, cards: next.lastReveal.cards.slice() });
+          try {
+            const proof = app.cryptoProtocol.buildProofBundle();
+            const bundles = app.cryptoProtocol.participants.map(p => MP.releaseSlotBundle(p, slots));
+            const check = MP.verifyBluffChallengeReveal(proof.relockedDeck, slots, bundles, proof.playerIds, next.lastReveal.cards);
+            if (!check.ok) app.cryptoVerified = false;
+          } catch { /* fallback to end-of-round check */ }
+        }
+      }
       app.showRevealUntil = Date.now() + 2600;
       if (app.revealTimer) clearTimeout(app.revealTimer);
       app.revealTimer = setTimeout(() => { renderCenterStage(); }, 2700);
@@ -509,21 +532,32 @@
 
   // ---- Undo / Forward (Strict Computer Consent vs Human Consent Rule) ----
   function performUndo() {
-    if (app.historyIdx <= 0) { showToast(t('disabledHintNoLast')); return; }
     if (app.playMode === 'p2p') {
-      if (app.transport) {
-        app.transport.broadcast({ type: 'undo_request', fromSeat: app.mySeat });
-        showToast(t('waitingPeer', { name: seatLabel((app.mySeat + 1) % app.state.rules.playerCount) }));
+      if (app.isSpectator) return;
+      if (app.isP2PHost) {
+        if (app.historyIdx <= 0) { showToast(t('disabledHintNoLast')); return; }
+        if (app.peerSeatMap.size === 0) { applyUndoNow(); return; }
+        if (app.transport) {
+          app.transport.broadcast({ type: 'undo_request', fromSeat: app.mySeat });
+          showToast(t('waitingPeer', { name: seatLabel((app.mySeat + 1) % app.state.rules.playerCount) }));
+        }
+      } else {
+        if (!app.state || app.state.turnNo <= 0) { showToast(t('disabledHintNoLast')); return; }
+        if (app.transport) {
+          app.transport.sendTo(app.transport.hostPeerId, { type: 'undo_request', fromSeat: app.mySeat });
+          showToast(t('waitingPeer', { name: seatLabel(0) }));
+        }
       }
       return;
     }
+    if (app.historyIdx <= 0) { showToast(t('disabledHintNoLast')); return; }
     const humanCount = app.aiSeats.slice(0, app.state.rules.playerCount).filter(a => !a).length;
     if (app.playMode === 'local' && humanCount >= 2) {
-      const otherSeat = (viewerSeatNow() + 1) % app.state.rules.playerCount;
+      app.pendingUndoIsP2P = false;
+      app.pendingUndoRequesterPeer = null;
       app.pendingUndoFromSeat = viewerSeatNow();
       el('undoReqDesc').textContent = t('undoRequestDesc', { name: seatLabel(app.pendingUndoFromSeat) });
       el('undoReqDialog').showModal();
-      void otherSeat;
       return;
     }
     applyUndoNow();
@@ -585,11 +619,13 @@
       cBadge.textContent = t('cryptoVerifiedBadge');
     }
     const hBadge = el('hostAiBadge');
+    const hasAi = app.aiSeats.slice(0, app.state.rules.playerCount).some(Boolean);
     if (hBadge) {
-      const hasAi = app.aiSeats.slice(0, app.state.rules.playerCount).some(Boolean);
       hBadge.hidden = !(app.playMode === 'p2p' && hasAi);
       hBadge.textContent = t('cryptoHostAiNote');
     }
+    const lvSel = el('levelSelect');
+    if (lvSel) lvSel.hidden = !hasAi;
   }
 
   function renderOpponents() {
@@ -762,11 +798,25 @@
 
   function renderRankPicker() {
     const bar = el('rankPickerBar');
+    const pill = el('rankPillBtn');
     bar.textContent = '';
     const st = app.state;
     const vSeat = viewerSeatNow();
     const isFreeLead = st.phase === 'playing' && st.rules.mode === 'free' && st.lastPlay === null && C.activeSeatForState(st) === vSeat;
     const forcedRank = st.rules.mode === 'sequential' ? st.nextRank : st.currentRank;
+    const displayRank = isFreeLead ? app.chosenRank : (forcedRank !== null && forcedRank !== undefined ? forcedRank : app.chosenRank);
+
+    if (!isFreeLead) app.rankPickerOpen = false;
+    if (pill) {
+      pill.disabled = !isFreeLead;
+      pill.setAttribute('aria-expanded', app.rankPickerOpen ? 'true' : 'false');
+      pill.textContent = isFreeLead
+        ? t('declarePillFree', { r: C.rankLabel(displayRank) })
+        : t('declarePillLocked', { r: C.rankLabel(displayRank) });
+    }
+    bar.hidden = !(isFreeLead && app.rankPickerOpen);
+    if (bar.hidden) return;
+
     const hand = vSeat >= 0 && app.curtainUnlocked ? (st.hands[vSeat] || []) : [];
     const ownSet = new Set(hand.map(c => C.faceOf(c)));
 
@@ -776,12 +826,11 @@
       btn.className = 'rank-chip';
       btn.textContent = C.rankLabel(r);
       btn.dataset.rank = String(r);
-      const isSelected = isFreeLead ? (app.chosenRank === r) : (forcedRank === r);
-      if (isSelected) btn.classList.add('selected');
+      if (app.chosenRank === r) btn.classList.add('selected');
       if (ownSet.has(r)) btn.classList.add('has-own');
-      btn.disabled = !isFreeLead;
       btn.onclick = () => {
         app.chosenRank = r;
+        app.rankPickerOpen = false;
         renderRankPicker();
         renderSelectionPreview();
       };
@@ -881,8 +930,13 @@
     const undoBtn = el('undoBtn');
     const redoBtn = el('redoBtn');
     const evalBtn = el('evalToggleBtn');
-    if (undoBtn) undoBtn.disabled = app.historyIdx <= 0 || app.isSpectator;
-    if (redoBtn) redoBtn.disabled = app.historyIdx >= app.history.length - 1 || app.isSpectator;
+    const isP2PGuest = app.playMode === 'p2p' && !app.isP2PHost;
+    if (undoBtn) {
+      undoBtn.disabled = app.isSpectator || (isP2PGuest ? (!app.state || app.state.turnNo <= 0) : app.historyIdx <= 0);
+    }
+    if (redoBtn) {
+      redoBtn.disabled = app.isSpectator || isP2PGuest || app.historyIdx >= app.history.length - 1;
+    }
     if (evalBtn) evalBtn.setAttribute('aria-pressed', app.evalOn ? 'true' : 'false');
     if (el('sortBtn')) el('sortBtn').textContent = t(app.sortBySuit ? 'sortRank' : 'sortSuit');
 
@@ -890,21 +944,24 @@
     const playBtn = el('playBtn');
     const passBtn = el('passBtn');
     const clearBtn = el('clearSelBtn');
-    const hintBtn = el('hintBtn');
 
     if (!app.state || app.isSpectator) {
-      callBtn.disabled = playBtn.disabled = passBtn.disabled = clearBtn.disabled = hintBtn.disabled = true;
+      callBtn.disabled = playBtn.disabled = passBtn.disabled = clearBtn.disabled = true;
+      callBtn.classList.remove('danger');
+      clearBtn.hidden = true;
       return;
     }
 
     const vSeat = viewerSeatNow();
     const vis = C.visibleStateFor(app.state, vSeat);
     const isChallengeWindow = vis.phase === 'final_challenge' || vis.phase === 'seq_challenge';
+    const canCall = C.canCallNow(vis);
 
-    callBtn.disabled = !C.canCallNow(vis);
+    callBtn.disabled = !canCall;
+    callBtn.classList.toggle('danger', canCall);
     playBtn.disabled = !(C.canPlayNow(vis) && app.selectedCards.length >= 1);
     clearBtn.disabled = app.selectedCards.length === 0;
-    hintBtn.disabled = vis.phase === 'ended' || C.activeSeatForState(app.state) !== vSeat;
+    clearBtn.hidden = app.selectedCards.length === 0;
 
     if (isChallengeWindow && C.activeSeatForState(app.state) === vSeat) {
       passBtn.textContent = t('actNoCall');
@@ -1042,10 +1099,14 @@
         li.textContent = t('logBurn', { n: ev.count });
       } else if (ev.type === 'challenge') {
         li.className = ev.isBluff ? 'ev-challenge' : 'ev-honest';
-        li.textContent = t(ev.isBluff ? 'logChallengeHit' : 'logChallengeMiss', {
+        const baseTxt = t(ev.isBluff ? 'logChallengeHit' : 'logChallengeMiss', {
           c: seatLabel(ev.seat), t: seatLabel(ev.target),
           n: ev.count, r: C.rankLabel(ev.rank), p: ev.pileSize
         });
+        const cardsTxt = Array.isArray(ev.cards) && ev.cards.length
+          ? ' [' + ev.cards.map(C.cardLabel).join(' ') + ']'
+          : '';
+        li.textContent = baseTxt + cardsTxt;
       } else if (ev.type === 'quad_discard') {
         li.className = 'ev-quad';
         li.textContent = t('logQuad', { name: seatLabel(ev.seat), r: C.rankLabel(ev.rank) });
@@ -1152,11 +1213,14 @@
 
   function renderRoundResult() {
     const ov = el('roundResult');
+    const reopenBtn = el('showResultBtn');
     if (app.state.phase !== 'ended') {
       ov.hidden = true;
+      if (reopenBtn) reopenBtn.hidden = true;
       return;
     }
-    ov.hidden = false;
+    ov.hidden = app.resultDismissed;
+    if (reopenBtn) reopenBtn.hidden = !app.resultDismissed;
     const st = app.state;
     el('resultHeadline').textContent = st.winner >= 0 ? t('roundComplete') : t('roundDraw');
     el('resultSub').textContent = st.winner >= 0
@@ -1219,27 +1283,6 @@
       btn.classList.toggle('active', on);
       btn.setAttribute('aria-selected', on ? 'true' : 'false');
     }
-  }
-
-  // ---- Hint ----
-  function showHint() {
-    const vSeat = viewerSeatNow();
-    if (vSeat < 0 || C.activeSeatForState(app.state) !== vSeat) {
-      showToast(t('disabledHintNotTurn'));
-      return;
-    }
-    const vis = C.visibleStateFor(app.state, vSeat);
-    const res = AI.evaluatePosition(vis, { level: 6 });
-    if (!res.best) return;
-    if (res.best.kind === 'play') {
-      app.hintCards = res.best.action.cards.slice();
-      app.chosenRank = res.best.action.claimedRank;
-      app.selectedCards = res.best.action.cards.slice();
-      renderHand();
-      renderRankPicker();
-      renderActionButtons();
-    }
-    showToast(t('evalAdvicePrefix') + ' ' + formatEvalAction(res.best));
   }
 
   // ---- Mode / Variants / Seat Config Dialog ----
@@ -1315,8 +1358,6 @@
       btn.classList.toggle('active', btn.dataset.preset === r.preset);
     }
     el('assistPolicySelect').value = app.assistPolicy;
-    el('feltSelect').value = document.documentElement.dataset.felt || 'pine';
-    el('fourColorToggle').checked = Boolean(prefs.fourColor);
     renderSeatConfigUI();
     el('modeDialog').showModal();
   }
@@ -1350,8 +1391,7 @@
       for (let s = 0; s < pc; s++) app.aiSeats[s] = false;
     }
 
-    applyFelt(el('feltSelect').value);
-    syncFourColor(el('fourColorToggle').checked);
+    savePrefs();
     el('modeDialog').close();
     if (chosenMode !== 'p2p' && app.transport) disconnectP2P();
     initRoundState({ rules: newRules });
@@ -1572,11 +1612,15 @@
     app.cryptoProtocol = proto;
     const dealt = proto.dealHands();
     app.seatInitialSlots = {};
+    app.cardToSlot = new Map();
     const initialHands = [];
     for (let s = 0; s < n; s++) {
       const pid = playerIds[s];
-      app.seatInitialSlots[pid] = proto.plan.hands[pid].slice();
-      initialHands.push(dealt[pid].slice());
+      const slots = proto.plan.hands[pid].slice();
+      const cards = dealt[pid].slice();
+      app.seatInitialSlots[pid] = slots;
+      for (let i = 0; i < slots.length; i++) app.cardToSlot.set(cards[i], slots[i]);
+      initialHands.push(cards);
     }
     initRoundState({ rules, initialHands, seed: Date.now() & 0xffffff });
     // Set cryptoVerified AFTER initRoundState (which resets it!)
@@ -1664,11 +1708,28 @@
           if (app.isP2PHost) {
             const senderSeat = app.peerSeatMap.get(fromPeer);
             if (!Number.isInteger(senderSeat) || senderSeat < 1) return;
+            app.pendingUndoIsP2P = true;
+            app.pendingUndoRequesterPeer = fromPeer;
             el('undoReqDesc').textContent = t('undoRequestDesc', { name: seatLabel(senderSeat) });
           } else {
+            if (app.isSpectator) return;
+            app.pendingUndoIsP2P = true;
+            app.pendingUndoRequesterPeer = fromPeer;
             el('undoReqDesc').textContent = t('undoRequestDesc', { name: seatLabel(msg.fromSeat || 0) });
           }
-          el('undoReqDialog').showModal();
+          if (!el('undoReqDialog').open) el('undoReqDialog').showModal();
+        } else if (msg.type === 'undo_response' && app.isP2PHost) {
+          const senderSeat = app.peerSeatMap.get(fromPeer);
+          if (!Number.isInteger(senderSeat) || senderSeat < 1) return;
+          if (msg.accepted) {
+            applyUndoNow();
+            app.transport.broadcast({ type: 'undo_result', accepted: true });
+          } else {
+            showToast(t('undoDenied'));
+            app.transport.broadcast({ type: 'undo_result', accepted: false });
+          }
+        } else if (msg.type === 'undo_result' && !app.isP2PHost) {
+          showToast(t(msg.accepted ? 'undoAccepted' : 'undoDenied'));
         } else if (msg.type === 'mp_key_handover' && app.isP2PHost) {
           const senderSeat = app.peerSeatMap.get(fromPeer);
           if (!Number.isInteger(senderSeat) || senderSeat < 1) return;
@@ -1738,6 +1799,16 @@
     st.challengeQueue = Array.isArray(msg.challengeQueue) ? msg.challengeQueue.slice() : [];
     st.lastPlay = msg.lastPlay || null;
     st.lastReveal = msg.lastReveal || null;
+    if (st.lastReveal) {
+      const rKey = `${msgRound}:${st.lastReveal.turnNo}:${st.lastReveal.challenger}:${st.lastReveal.target}`;
+      if (rKey !== app.lastRevealKey) {
+        app.lastRevealKey = rKey;
+        app.showRevealUntil = Date.now() + 2600;
+        if (app.revealTimer) clearTimeout(app.revealTimer);
+        app.revealTimer = setTimeout(() => { renderCenterStage(); }, 2700);
+      }
+    }
+    if (st.phase !== 'ended') app.resultDismissed = false;
     st.roundClaims = Array.isArray(msg.roundClaims) ? msg.roundClaims.slice() : [];
     st.pile = new Array(Number(msg.pileCount) || 0).fill(-1);
     st.burnedCount = Number(msg.burnedCount) || 0;
@@ -1803,10 +1874,24 @@
       initRoundState({ rules: app.state.rules });
     };
     el('resultReplayBtn').onclick = () => {
-      el('roundResult').hidden = true;
+      app.resultDismissed = true;
+      renderRoundResult();
       switchMobileTab('record');
       switchSideTab('record');
     };
+    if (el('showResultBtn')) {
+      el('showResultBtn').onclick = () => {
+        app.resultDismissed = false;
+        renderRoundResult();
+      };
+    }
+    if (el('rankPillBtn')) {
+      el('rankPillBtn').onclick = () => {
+        if (el('rankPillBtn').disabled) return;
+        app.rankPickerOpen = !app.rankPickerOpen;
+        renderRankPicker();
+      };
+    }
 
     el('undoBtn').onclick = performUndo;
     el('redoBtn').onclick = performForward;
@@ -1815,13 +1900,27 @@
       savePrefs();
       renderActionButtons();
       renderEval();
-      if (app.evalOn) {
+      if (app.evalOn && window.innerWidth > 959) {
         switchSideTab('eval');
-        if (window.innerWidth <= 959) switchMobileTab('eval');
       }
     };
 
     el('resetScoreBtn').onclick = () => {
+      const btn = el('resetScoreBtn');
+      if (!app.resetArmed) {
+        app.resetArmed = true;
+        if (btn) btn.textContent = t('resetConfirmBtn');
+        showToast(t('resetConfirm'));
+        if (app.resetConfirmTimer) clearTimeout(app.resetConfirmTimer);
+        app.resetConfirmTimer = setTimeout(() => {
+          app.resetArmed = false;
+          if (btn) btn.textContent = t('resetScores');
+        }, 3200);
+        return;
+      }
+      if (app.resetConfirmTimer) clearTimeout(app.resetConfirmTimer);
+      app.resetArmed = false;
+      if (btn) btn.textContent = t('resetScores');
       if (app.playMode === 'solo') app.matchScoresSolo = [0, 0, 0, 0];
       else app.matchScoresMulti = [0, 0, 0, 0];
       persistMatchScores();
@@ -1859,7 +1958,6 @@
         showToast(t(vis.rules.mode === 'sequential' ? 'disabledHintSeqNoPass' : 'disabledHintNotTurn'));
       }
     };
-    el('hintBtn').onclick = showHint;
     el('puzzleHintBtn').onclick = () => {
       const pz = C.PUZZLES.find(p => p.id === app.activePuzzleId);
       if (pz) showToast(t(pz.hintKey));
@@ -1888,10 +1986,30 @@
     // Undo consent modal
     el('undoAcceptBtn').onclick = () => {
       el('undoReqDialog').close();
+      if (app.pendingUndoIsP2P && app.playMode === 'p2p' && app.transport) {
+        app.pendingUndoIsP2P = false;
+        if (app.isP2PHost) {
+          applyUndoNow();
+          app.transport.broadcast({ type: 'undo_result', accepted: true });
+        } else {
+          app.transport.sendTo(app.transport.hostPeerId, { type: 'undo_response', accepted: true });
+        }
+        return;
+      }
+      app.pendingUndoIsP2P = false;
       applyUndoNow();
     };
     el('undoDeclineBtn').onclick = () => {
       el('undoReqDialog').close();
+      if (app.pendingUndoIsP2P && app.playMode === 'p2p' && app.transport) {
+        app.pendingUndoIsP2P = false;
+        if (app.isP2PHost) {
+          app.transport.broadcast({ type: 'undo_result', accepted: false });
+        } else {
+          app.transport.sendTo(app.transport.hostPeerId, { type: 'undo_response', accepted: false });
+        }
+      }
+      app.pendingUndoIsP2P = false;
       showToast(t('undoDenied'));
     };
 
@@ -1924,10 +2042,8 @@
     };
     el('disconnectBtn').onclick = disconnectP2P;
 
-    // Appearance sync
-    el('feltSelect').onchange = ev => { applyFelt(ev.target.value); savePrefs(); };
+    // Appearance sync (Help dialog only)
     el('helpFeltSelect').onchange = ev => { applyFelt(ev.target.value); savePrefs(); };
-    el('fourColorToggle').onchange = ev => syncFourColor(ev.target.checked);
     el('helpFourColor').onchange = ev => syncFourColor(ev.target.checked);
 
     // Tabs
@@ -2061,7 +2177,6 @@
   function init() {
     populateSelects();
     applyFelt(prefs.felt);
-    if (el('fourColorToggle')) el('fourColorToggle').checked = Boolean(prefs.fourColor);
     if (el('helpFourColor')) el('helpFourColor').checked = Boolean(prefs.fourColor);
     wireEvents();
     app.lang = resolveInitialLang();

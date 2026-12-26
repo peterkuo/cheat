@@ -176,11 +176,15 @@ button, select, input, textarea { font: inherit; color: inherit; }
   flex: 1; min-height: 0; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 8px; padding: 2px 0;
 }
+.turn-banner-row {
+  display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+}
 .turn-banner {
   font-size: 0.9rem; font-weight: 700; padding: 4px 14px; border-radius: 999px;
   background: var(--felt-chip); border: 1px solid var(--felt-border); text-align: center;
   min-height: 28px; display: inline-flex; align-items: center;
 }
+.result-reopen-btn { background: var(--surface); color: var(--ink); border-color: var(--gold); }
 .turn-banner.alert { background: rgba(184, 50, 39, 0.88); color: #fff; border-color: rgba(255, 220, 210, 0.5); }
 .turn-banner.warn { background: rgba(181, 108, 24, 0.9); color: #fff; border-color: rgba(255, 238, 196, 0.5); }
 
@@ -281,21 +285,37 @@ html[data-felt="linen"] .auto-quad-strip { color: #5c3d0c; }
 /* Self Hand Zone */
 .self-zone { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .self-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-height: 24px; }
+.self-meta-right { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.self-sort-btn { background: var(--felt-chip); color: var(--felt-ink); border-color: var(--felt-border); }
+.self-sort-btn:hover { background: rgba(255, 255, 255, 0.16); }
 .self-chip { background: var(--felt-chip); padding: 2px 10px; border-radius: 999px; border: 1px solid var(--felt-border); }
 .combo-preview { font-size: 0.78rem; font-weight: 700; color: #ffe7ad; }
 html[data-felt="linen"] .combo-preview { color: #5c3d0c; }
 
-/* Free Declare Rank Picker */
+/* Collapsible Declared Rank Pill + 13-Rank Picker Grid */
+.rank-picker-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; min-width: 0; }
+.rank-pill-btn {
+  min-height: 36px; padding: 4px 14px; border-radius: 999px;
+  border: 1px solid var(--gold); background: var(--felt-chip); color: var(--felt-ink);
+  font-size: 0.84rem; font-weight: 800; cursor: pointer; max-width: 100%;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.rank-pill-btn:hover:not(:disabled) { background: rgba(201, 151, 51, 0.24); }
+.rank-pill-btn[aria-expanded="true"] { background: var(--gold); color: #1c1914; border-color: #fff6dc; }
+.rank-pill-btn:disabled { border-color: var(--felt-border); color: var(--felt-muted); opacity: 0.86; cursor: default; font-weight: 700; }
+
 .rank-picker-bar {
-  display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 3px;
-  width: 100%; min-width: 0;
+  display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px;
+  width: 100%; min-width: 0; padding: 6px; border-radius: 10px;
+  background: rgba(10, 20, 16, 0.36); border: 1px solid var(--felt-border);
 }
+html[data-felt="linen"] .rank-picker-bar { background: rgba(44, 42, 38, 0.08); }
 .rank-chip {
-  height: 30px; min-width: 0; padding: 0; border-radius: 6px;
+  height: 36px; min-width: 0; padding: 0; border-radius: 7px;
   border: 1px solid var(--felt-border); background: var(--felt-chip); color: var(--felt-ink);
-  font-size: 0.76rem; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums;
+  font-size: 0.8rem; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums;
 }
-.rank-chip.has-own { border-color: rgba(154, 219, 178, 0.65); }
+.rank-chip.has-own { border-color: rgba(154, 219, 178, 0.72); }
 .rank-chip.selected { background: var(--gold); color: #1c1914; border-color: #fff6dc; font-weight: 900; }
 .rank-chip:disabled { opacity: 0.42; cursor: not-allowed; }
 
@@ -570,48 +590,74 @@ html[data-felt="linen"] .combo-preview { color: #5c3d0c; }
 /* Mobile 4-tab layout (<= 959px) */
 .mobile-tabs { display: none; }
 @media (max-width: 959px) {
-  .topbar { padding: 4px 8px 6px; gap: 4px; }
-  .app-title { font-size: 0.94rem; }
+  .topbar { padding: 4px 8px 6px; gap: 6px; }
+  .brand-row { flex-direction: column; align-items: flex-start; gap: 0; line-height: 1.15; }
+  .app-title { font-size: 0.92rem; }
   .mode-badge { display: none; }
-  .version-tag { font-size: 0.68rem; }
-  .level-select { min-width: 60px; font-size: 0.78rem; padding: 0 4px; }
-  .lang-select { min-width: 7.4rem; font-size: 0.78rem; padding: 0 4px; }
-  .icon-btn { width: 34px; height: 34px; min-width: 34px; }
+  .version-tag { font-size: 0.64rem; }
+  .top-controls { gap: 4px; }
+  .ctrl-select { height: 40px; }
+  .level-select { min-width: 56px; font-size: 0.76rem; padding: 0 4px; }
+  .lang-select { min-width: 5.8rem; max-width: 7.4rem; font-size: 0.76rem; padding: 0 4px; }
+  .icon-btn { width: 44px; height: 44px; min-width: 44px; }
 
-  .workspace { grid-template-columns: minmax(0, 1fr); padding: 6px; gap: 6px; }
-  .workspace[data-tab="table"] .pane-side { display: none; }
+  .workspace {
+    display: flex; flex-direction: column;
+    padding: 4px 6px 6px; gap: 6px; overflow: hidden;
+  }
+  .pane-side { display: contents; }
+  .side-toolbar {
+    order: 0; flex-shrink: 0;
+    display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between;
+    gap: 4px; padding: 4px 5px;
+  }
+  .undo-group { gap: 2px; flex-shrink: 1; }
+  .undo-sep { font-size: 0.72rem; }
+  .tool-btn { min-height: 40px; padding: 0 6px; font-size: 0.73rem; }
+  .side-tabs { display: none; }
+
+  .pane-table { order: 1; flex: 1; min-height: 0; }
+  .panel-score { order: 1; flex-shrink: 0; }
+  .panel-tracker, .panel-record, .panel-eval { order: 2; flex: 1; min-height: 0; }
+
+  .workspace[data-tab="table"] .pane-table { display: flex; }
+  .workspace[data-tab="table"] .panel-score,
+  .workspace[data-tab="table"] .panel-tracker,
+  .workspace[data-tab="table"] .panel-record,
+  .workspace[data-tab="table"] .panel-eval { display: none; }
+
   .workspace[data-tab="tracker"] .pane-table,
-  .workspace[data-tab="record"] .pane-table,
-  .workspace[data-tab="eval"] .pane-table { display: none; }
-  .workspace[data-tab="tracker"] .side-tabs,
-  .workspace[data-tab="record"] .side-tabs,
-  .workspace[data-tab="eval"] .side-tabs { display: none; }
   .workspace[data-tab="tracker"] .panel-score,
-  .workspace[data-tab="eval"] .panel-score { display: none; }
-  .workspace[data-tab="tracker"] .panel-tracker { display: flex; }
   .workspace[data-tab="tracker"] .panel-record,
   .workspace[data-tab="tracker"] .panel-eval { display: none; }
-  .workspace[data-tab="record"] .panel-record { display: flex; }
+  .workspace[data-tab="tracker"] .panel-tracker { display: flex; }
+
+  .workspace[data-tab="record"] .pane-table,
   .workspace[data-tab="record"] .panel-tracker,
   .workspace[data-tab="record"] .panel-eval { display: none; }
-  .workspace[data-tab="eval"] .panel-eval { display: flex; }
+  .workspace[data-tab="record"] .panel-score,
+  .workspace[data-tab="record"] .panel-record { display: flex; }
+
+  .workspace[data-tab="eval"] .pane-table,
+  .workspace[data-tab="eval"] .panel-score,
   .workspace[data-tab="eval"] .panel-tracker,
   .workspace[data-tab="eval"] .panel-record { display: none; }
+  .workspace[data-tab="eval"] .panel-eval { display: flex; }
 
-  .table-felt { padding: 8px; gap: 6px; border-radius: 12px; }
-  .claim-stage { gap: 10px; padding: 8px 10px; }
-  .pile-visual-wrap { width: 64px; height: 82px; }
-  .discard-pile { width: 48px; height: 68px; }
-  .claim-big { font-size: 1.32rem; }
+  .table-felt { padding: 8px; gap: 5px; border-radius: 12px; }
+  .claim-stage { gap: 10px; padding: 7px 10px; }
+  .pile-visual-wrap { width: 60px; height: 78px; }
+  .discard-pile { width: 46px; height: 64px; }
+  .claim-big { font-size: 1.28rem; }
   .card-btn { width: 44px; }
-  .player-hand { min-height: 76px; max-height: 150px; gap: 3px; }
-  .hand-actions { gap: 4px; }
-  .act-btn { min-height: 44px; padding: 0 9px; font-size: 0.8rem; }
-  .act-btn.call-btn { min-width: 96px; font-size: 0.84rem; }
-  .rank-picker-bar { gap: 2px; }
-  .rank-chip { height: 28px; font-size: 0.68rem; }
+  .player-hand { min-height: 74px; max-height: 146px; gap: 3px; }
+  .hand-actions { gap: 5px; }
+  .act-btn { min-height: 44px; padding: 0 11px; font-size: 0.82rem; }
+  .act-btn.call-btn { min-width: 104px; font-size: 0.86rem; }
+  .rank-pill-btn { min-height: 40px; font-size: 0.82rem; }
+  .rank-picker-bar { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .rank-chip { min-height: 44px; font-size: 0.84rem; }
 
-  .side-toolbar { flex-wrap: wrap; justify-content: center; }
   .rules-grid, .seat-config-box { grid-template-columns: minmax(0, 1fr); }
   .dm-cell { height: 22px; font-size: 0.56rem; }
   .cc-cell .cc-v { font-size: 0.66rem; }
@@ -629,9 +675,9 @@ html[data-felt="linen"] .combo-preview { color: #5c3d0c; }
 }
 
 @media (max-width: 420px) {
-  .brand-row { gap: 4px; }
-  .app-title { font-size: 0.86rem; }
-  .lang-select { max-width: 118px; }
+  .app-title { font-size: 0.84rem; }
+  .lang-select { max-width: 96px; }
+  .tool-btn { padding: 0 5px; font-size: 0.69rem; }
   .sb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 </style>
@@ -643,7 +689,7 @@ html[data-felt="linen"] .combo-preview { color: #5c3d0c; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Cheat Bluff Poker</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -704,7 +750,10 @@ html[data-felt="linen"] .combo-preview { color: #5c3d0c; }
 
           <!-- Center Bluff Stage: Current Claim + Thick Stacked Pile + Reveal Flip Stage -->
           <div class="board-wrap">
-            <div id="turnBanner" class="turn-banner" role="status" aria-live="polite">Your turn</div>
+            <div class="turn-banner-row">
+              <div id="turnBanner" class="turn-banner" role="status" aria-live="polite">Your turn</div>
+              <button id="showResultBtn" type="button" class="mini-btn result-reopen-btn" data-text="showResult" hidden>Result</button>
+            </div>
 
             <div class="claim-stage" id="claimStage">
               <div class="pile-visual-wrap" aria-label="Center discard pile">
@@ -745,22 +794,26 @@ html[data-felt="linen"] .combo-preview { color: #5c3d0c; }
                 <span class="seat-role" id="seat0Role">Human</span>
                 <span class="seat-count" id="seat0Count" dir="ltr">13</span>
               </div>
-              <span id="selectionPreview" class="combo-preview" aria-live="polite"></span>
+              <div class="self-meta-right">
+                <span id="selectionPreview" class="combo-preview" aria-live="polite"></span>
+                <button id="sortBtn" type="button" class="mini-btn self-sort-btn" data-text="sortRank">By Rank</button>
+              </div>
             </div>
 
-            <!-- Free-Declare Rank Picker (A..K) -->
-            <div id="rankPickerBar" class="rank-picker-bar" role="group" aria-label="Declared rank"></div>
+            <!-- Collapsible Declared Rank Pill + 13-Rank Picker Grid -->
+            <div id="rankPickerWrap" class="rank-picker-wrap">
+              <button id="rankPillBtn" type="button" class="rank-pill-btn" aria-expanded="false" aria-controls="rankPickerBar"></button>
+              <div id="rankPickerBar" class="rank-picker-bar" role="group" aria-label="Declared rank" hidden></div>
+            </div>
 
             <div id="playerHand" class="player-hand" role="group" aria-label="Your hand"></div>
 
-            <!-- Action Row (Big prominent Call Bluff! button) -->
+            <!-- Action Row (Focused core actions) -->
             <div class="hand-actions">
-              <button id="callBluffBtn" type="button" class="act-btn danger call-btn" data-text="actCallBluff">Call Bluff!</button>
+              <button id="callBluffBtn" type="button" class="act-btn call-btn" data-text="actCallBluff">Call Bluff!</button>
               <button id="playBtn" type="button" class="act-btn primary" data-text="actPlayFaceDown">Play Down</button>
-              <button id="passBtn" type="button" class="act-btn warn" data-text="actPass">Pass</button>
-              <button id="hintBtn" type="button" class="act-btn" data-text="hint">Hint</button>
-              <button id="sortBtn" type="button" class="act-btn" data-text="sortRank">By Rank</button>
-              <button id="clearSelBtn" type="button" class="act-btn subtle" data-text="deselect">Clear</button>
+              <button id="passBtn" type="button" class="act-btn" data-text="actPass">Pass</button>
+              <button id="clearSelBtn" type="button" class="act-btn subtle" data-text="deselect" hidden>Clear</button>
             </div>
           </div>
 
@@ -971,21 +1024,6 @@ html[data-felt="linen"] .combo-preview { color: #5c3d0c; }
           <label class="switch-row"><input id="rLastCardChallenge" type="checkbox" checked><span data-text="ruleLastChallenge">Last-hand must allow challenge</span></label>
         </div>
       </div>
-
-      <div class="form-section">
-        <h3 data-text="appearance">Appearance</h3>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="feltTheme">Table felt</span>
-            <select id="feltSelect" class="ctrl-select">
-              <option value="pine" data-text="feltPine">Pine Green</option>
-              <option value="linen" data-text="feltLinen">Warm Linen</option>
-              <option value="navy" data-text="feltNavy">Deep Navy</option>
-              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="fourColorToggle" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
-        </div>
-      </div>
     </div>
     <div class="modal-actions">
       <button id="applyModeBtn" type="button" class="act-btn primary" data-text="applyStart">Apply &amp; Start</button>
@@ -1097,7 +1135,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
-        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=cheat&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / suggestion / wish</a>
+        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=cheat&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / suggestion / wish</a>
         <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>
@@ -1118,7 +1156,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 /* Cheat Bluff Poker (吹牛) — 18-language dictionary & BCP-47 detector. MIT License (c) 2026 TaiOne. */
@@ -1240,7 +1278,12 @@ const RELEASE = 'v001';
     cryptoOkMsg: 'SRA crypto check passed: 52 cards & all reveals verified.',
     nextRound: 'Next Round',
     reviewReplay: 'Review',
+    showResult: 'Result',
     share: 'Share',
+    declarePillFree: 'Declare: {r} ▾ (tap to change)',
+    declarePillLocked: 'Locked rank: {r}',
+    resetConfirm: 'Tap again to reset scores.',
+    resetConfirmBtn: 'Confirm?',
     passTitle: 'Pass the device',
     passDesc: 'Hand over to {name}. Tap below when nobody else is looking.',
     tapReveal: 'Tap to reveal hand',
@@ -1255,7 +1298,7 @@ const RELEASE = 'v001';
     assistOff: 'Off',
     assistAll: 'All players',
     assistSeat0: 'South only',
-    p2pCryptoNote: 'Zero-trust Mental Poker (SRA): played cards stay ciphertext until someone calls Bluff!',
+    p2pCryptoNote: 'Host-coordinated fair deal + 257-bit SRA verification: every challenge reveal and final 52-card deck is checked against initial slots.',
     createRoom: 'Create Room',
     joinRoom: 'Join',
     spectate: 'Spectate',
@@ -1491,7 +1534,12 @@ const RELEASE = 'v001';
     cryptoOkMsg: 'Mental Poker 驗牌通過：52 張牌與每次翻牌皆無竄改。',
     nextRound: '下一局',
     reviewReplay: '查看紀錄',
+    showResult: '結算',
     share: '分享',
+    declarePillFree: '宣告點數：{r} ▾（點此改喊）',
+    declarePillLocked: '鎖定點數：{r}',
+    resetConfirm: '再點一次確認歸零戰績。',
+    resetConfirmBtn: '確定歸零？',
     passTitle: '請交給下一位玩家',
     passDesc: '輪到 {name}，確認無人偷看後點擊掀牌。',
     tapReveal: '點擊掀開手牌',
@@ -1506,7 +1554,7 @@ const RELEASE = 'v001';
     assistOff: '關閉',
     assistAll: '全員開放',
     assistSeat0: '僅南家（自己）',
-    p2pCryptoNote: '零信任 Mental Poker（SRA）：蓋牌出牌保持密文，只有喊「抓吹牛」時才解開該手單張金鑰驗證！',
+    p2pCryptoNote: '房主託管公平洗牌＋257-bit SRA 驗證：每次抓吹牛翻牌與終局 52 張皆核對原始牌堆槽位防篡改。',
     createRoom: '建立房間',
     joinRoom: '加入',
     spectate: '觀戰',
@@ -1756,7 +1804,7 @@ const RELEASE = 'v001';
     assistOff: '关闭',
     assistAll: '全员开放',
     assistSeat0: '仅南家（自己）',
-    p2pCryptoNote: '零信任 Mental Poker（SRA）：盖牌出牌保持密文，只有喊「抓吹牛」时才解开该手单张密钥验证！',
+    p2pCryptoNote: '房主托管公平洗牌＋257-bit SRA 验证：每次抓吹牛翻牌与终局 52 张均核对原始牌堆槽位防篡改。',
     createRoom: '创建房间',
     joinRoom: '加入',
     spectate: '观战',
@@ -1853,6 +1901,11 @@ const RELEASE = 'v001';
     disabledHintNeedRank: '请先选择宣称点数。',
     pzLoad: '载入',
     pz1Title: '1. 数学必抓（>4 张 A）',
+    showResult: '结算',
+    declarePillFree: '宣称点数：{r} ▾（点此改喊）',
+    declarePillLocked: '锁定点数：{r}',
+    resetConfirm: '再点一次确认归零战绩。',
+    resetConfirmBtn: '确定归零？',
     pz1Desc: '你手握 3 张 A，西家宣称出 2 张 A（3+2=5）。立刻抓包！',
     pz1Hint: '一副牌只有 4 张 A，不可能存在第 5 张，直接按「抓吹牛！」。',
     pz2Title: '2. 记牌必抓（自己真出＋手牌 >4 张 K）',
@@ -5376,6 +5429,7 @@ const RELEASE = 'v001';
     sortBySuit: Boolean(prefs.sortBySuit),
     selectedCards: [],
     chosenRank: 0,
+    rankPickerOpen: false,
     state: null,
     history: [],
     historyIdx: -1,
@@ -5385,14 +5439,21 @@ const RELEASE = 'v001';
     aiTimer: null,
     revealTimer: null,
     showRevealUntil: 0,
+    lastRevealKey: '',
+    resultDismissed: false,
+    resetArmed: false,
+    resetConfirmTimer: null,
     curtainSeat: -1,
     curtainUnlocked: true,
     activePuzzleId: null,
     cryptoProtocol: null,
     cryptoVerified: false,
     seatInitialSlots: null,
+    cardToSlot: null,
     revealSlotRecords: [],
     pendingUndoFromSeat: -1,
+    pendingUndoIsP2P: false,
+    pendingUndoRequesterPeer: null,
     roundCounter: 1,
     p2pSyncedSeq: -1,
     p2pSyncedRound: -1,
@@ -5445,7 +5506,7 @@ const RELEASE = 'v001';
 
   function savePrefs() {
     prefs.felt = document.documentElement.dataset.felt || 'pine';
-    prefs.fourColor = Boolean(el('fourColorToggle')?.checked);
+    prefs.fourColor = Boolean(el('helpFourColor')?.checked);
     prefs.sortBySuit = app.sortBySuit;
     prefs.aiLevel = Number(el('levelSelect')?.value) || 4;
     prefs.evalOn = app.evalOn;
@@ -5554,12 +5615,10 @@ const RELEASE = 'v001';
   function applyFelt(felt) {
     const ok = ['pine', 'linen', 'navy', 'dark'].includes(felt) ? felt : 'pine';
     document.documentElement.dataset.felt = ok;
-    if (el('feltSelect')) el('feltSelect').value = ok;
     if (el('helpFeltSelect')) el('helpFeltSelect').value = ok;
   }
 
   function syncFourColor(on) {
-    if (el('fourColorToggle')) el('fourColorToggle').checked = Boolean(on);
     if (el('helpFourColor')) el('helpFourColor').checked = Boolean(on);
     prefs.fourColor = Boolean(on);
     savePrefs();
@@ -5603,6 +5662,9 @@ const RELEASE = 'v001';
     const o = opts || {};
     app.selectedCards = [];
     app.hintCards = [];
+    app.rankPickerOpen = false;
+    app.resultDismissed = false;
+    app.lastRevealKey = '';
     app.activePuzzleId = o.puzzleId || null;
     app.cryptoVerified = false;
     app.revealSlotRecords = [];
@@ -5739,8 +5801,22 @@ const RELEASE = 'v001';
     pushSnapshot(next);
     app.selectedCards = [];
     app.hintCards = [];
+    app.rankPickerOpen = false;
+    if (next.phase !== 'ended') app.resultDismissed = false;
 
     if (action.type === 'call' && next.lastReveal) {
+      if (app.cryptoProtocol && app.cardToSlot && Array.isArray(next.lastReveal.cards)) {
+        const slots = next.lastReveal.cards.map(c => app.cardToSlot.get(c)).filter(Number.isInteger);
+        if (slots.length === next.lastReveal.cards.length) {
+          app.revealSlotRecords.push({ slots, cards: next.lastReveal.cards.slice() });
+          try {
+            const proof = app.cryptoProtocol.buildProofBundle();
+            const bundles = app.cryptoProtocol.participants.map(p => MP.releaseSlotBundle(p, slots));
+            const check = MP.verifyBluffChallengeReveal(proof.relockedDeck, slots, bundles, proof.playerIds, next.lastReveal.cards);
+            if (!check.ok) app.cryptoVerified = false;
+          } catch { /* fallback to end-of-round check */ }
+        }
+      }
       app.showRevealUntil = Date.now() + 2600;
       if (app.revealTimer) clearTimeout(app.revealTimer);
       app.revealTimer = setTimeout(() => { renderCenterStage(); }, 2700);
@@ -5803,21 +5879,32 @@ const RELEASE = 'v001';
 
   // ---- Undo / Forward (Strict Computer Consent vs Human Consent Rule) ----
   function performUndo() {
-    if (app.historyIdx <= 0) { showToast(t('disabledHintNoLast')); return; }
     if (app.playMode === 'p2p') {
-      if (app.transport) {
-        app.transport.broadcast({ type: 'undo_request', fromSeat: app.mySeat });
-        showToast(t('waitingPeer', { name: seatLabel((app.mySeat + 1) % app.state.rules.playerCount) }));
+      if (app.isSpectator) return;
+      if (app.isP2PHost) {
+        if (app.historyIdx <= 0) { showToast(t('disabledHintNoLast')); return; }
+        if (app.peerSeatMap.size === 0) { applyUndoNow(); return; }
+        if (app.transport) {
+          app.transport.broadcast({ type: 'undo_request', fromSeat: app.mySeat });
+          showToast(t('waitingPeer', { name: seatLabel((app.mySeat + 1) % app.state.rules.playerCount) }));
+        }
+      } else {
+        if (!app.state || app.state.turnNo <= 0) { showToast(t('disabledHintNoLast')); return; }
+        if (app.transport) {
+          app.transport.sendTo(app.transport.hostPeerId, { type: 'undo_request', fromSeat: app.mySeat });
+          showToast(t('waitingPeer', { name: seatLabel(0) }));
+        }
       }
       return;
     }
+    if (app.historyIdx <= 0) { showToast(t('disabledHintNoLast')); return; }
     const humanCount = app.aiSeats.slice(0, app.state.rules.playerCount).filter(a => !a).length;
     if (app.playMode === 'local' && humanCount >= 2) {
-      const otherSeat = (viewerSeatNow() + 1) % app.state.rules.playerCount;
+      app.pendingUndoIsP2P = false;
+      app.pendingUndoRequesterPeer = null;
       app.pendingUndoFromSeat = viewerSeatNow();
       el('undoReqDesc').textContent = t('undoRequestDesc', { name: seatLabel(app.pendingUndoFromSeat) });
       el('undoReqDialog').showModal();
-      void otherSeat;
       return;
     }
     applyUndoNow();
@@ -5879,11 +5966,13 @@ const RELEASE = 'v001';
       cBadge.textContent = t('cryptoVerifiedBadge');
     }
     const hBadge = el('hostAiBadge');
+    const hasAi = app.aiSeats.slice(0, app.state.rules.playerCount).some(Boolean);
     if (hBadge) {
-      const hasAi = app.aiSeats.slice(0, app.state.rules.playerCount).some(Boolean);
       hBadge.hidden = !(app.playMode === 'p2p' && hasAi);
       hBadge.textContent = t('cryptoHostAiNote');
     }
+    const lvSel = el('levelSelect');
+    if (lvSel) lvSel.hidden = !hasAi;
   }
 
   function renderOpponents() {
@@ -6056,11 +6145,25 @@ const RELEASE = 'v001';
 
   function renderRankPicker() {
     const bar = el('rankPickerBar');
+    const pill = el('rankPillBtn');
     bar.textContent = '';
     const st = app.state;
     const vSeat = viewerSeatNow();
     const isFreeLead = st.phase === 'playing' && st.rules.mode === 'free' && st.lastPlay === null && C.activeSeatForState(st) === vSeat;
     const forcedRank = st.rules.mode === 'sequential' ? st.nextRank : st.currentRank;
+    const displayRank = isFreeLead ? app.chosenRank : (forcedRank !== null && forcedRank !== undefined ? forcedRank : app.chosenRank);
+
+    if (!isFreeLead) app.rankPickerOpen = false;
+    if (pill) {
+      pill.disabled = !isFreeLead;
+      pill.setAttribute('aria-expanded', app.rankPickerOpen ? 'true' : 'false');
+      pill.textContent = isFreeLead
+        ? t('declarePillFree', { r: C.rankLabel(displayRank) })
+        : t('declarePillLocked', { r: C.rankLabel(displayRank) });
+    }
+    bar.hidden = !(isFreeLead && app.rankPickerOpen);
+    if (bar.hidden) return;
+
     const hand = vSeat >= 0 && app.curtainUnlocked ? (st.hands[vSeat] || []) : [];
     const ownSet = new Set(hand.map(c => C.faceOf(c)));
 
@@ -6070,12 +6173,11 @@ const RELEASE = 'v001';
       btn.className = 'rank-chip';
       btn.textContent = C.rankLabel(r);
       btn.dataset.rank = String(r);
-      const isSelected = isFreeLead ? (app.chosenRank === r) : (forcedRank === r);
-      if (isSelected) btn.classList.add('selected');
+      if (app.chosenRank === r) btn.classList.add('selected');
       if (ownSet.has(r)) btn.classList.add('has-own');
-      btn.disabled = !isFreeLead;
       btn.onclick = () => {
         app.chosenRank = r;
+        app.rankPickerOpen = false;
         renderRankPicker();
         renderSelectionPreview();
       };
@@ -6175,8 +6277,13 @@ const RELEASE = 'v001';
     const undoBtn = el('undoBtn');
     const redoBtn = el('redoBtn');
     const evalBtn = el('evalToggleBtn');
-    if (undoBtn) undoBtn.disabled = app.historyIdx <= 0 || app.isSpectator;
-    if (redoBtn) redoBtn.disabled = app.historyIdx >= app.history.length - 1 || app.isSpectator;
+    const isP2PGuest = app.playMode === 'p2p' && !app.isP2PHost;
+    if (undoBtn) {
+      undoBtn.disabled = app.isSpectator || (isP2PGuest ? (!app.state || app.state.turnNo <= 0) : app.historyIdx <= 0);
+    }
+    if (redoBtn) {
+      redoBtn.disabled = app.isSpectator || isP2PGuest || app.historyIdx >= app.history.length - 1;
+    }
     if (evalBtn) evalBtn.setAttribute('aria-pressed', app.evalOn ? 'true' : 'false');
     if (el('sortBtn')) el('sortBtn').textContent = t(app.sortBySuit ? 'sortRank' : 'sortSuit');
 
@@ -6184,21 +6291,24 @@ const RELEASE = 'v001';
     const playBtn = el('playBtn');
     const passBtn = el('passBtn');
     const clearBtn = el('clearSelBtn');
-    const hintBtn = el('hintBtn');
 
     if (!app.state || app.isSpectator) {
-      callBtn.disabled = playBtn.disabled = passBtn.disabled = clearBtn.disabled = hintBtn.disabled = true;
+      callBtn.disabled = playBtn.disabled = passBtn.disabled = clearBtn.disabled = true;
+      callBtn.classList.remove('danger');
+      clearBtn.hidden = true;
       return;
     }
 
     const vSeat = viewerSeatNow();
     const vis = C.visibleStateFor(app.state, vSeat);
     const isChallengeWindow = vis.phase === 'final_challenge' || vis.phase === 'seq_challenge';
+    const canCall = C.canCallNow(vis);
 
-    callBtn.disabled = !C.canCallNow(vis);
+    callBtn.disabled = !canCall;
+    callBtn.classList.toggle('danger', canCall);
     playBtn.disabled = !(C.canPlayNow(vis) && app.selectedCards.length >= 1);
     clearBtn.disabled = app.selectedCards.length === 0;
-    hintBtn.disabled = vis.phase === 'ended' || C.activeSeatForState(app.state) !== vSeat;
+    clearBtn.hidden = app.selectedCards.length === 0;
 
     if (isChallengeWindow && C.activeSeatForState(app.state) === vSeat) {
       passBtn.textContent = t('actNoCall');
@@ -6336,10 +6446,14 @@ const RELEASE = 'v001';
         li.textContent = t('logBurn', { n: ev.count });
       } else if (ev.type === 'challenge') {
         li.className = ev.isBluff ? 'ev-challenge' : 'ev-honest';
-        li.textContent = t(ev.isBluff ? 'logChallengeHit' : 'logChallengeMiss', {
+        const baseTxt = t(ev.isBluff ? 'logChallengeHit' : 'logChallengeMiss', {
           c: seatLabel(ev.seat), t: seatLabel(ev.target),
           n: ev.count, r: C.rankLabel(ev.rank), p: ev.pileSize
         });
+        const cardsTxt = Array.isArray(ev.cards) && ev.cards.length
+          ? ' [' + ev.cards.map(C.cardLabel).join(' ') + ']'
+          : '';
+        li.textContent = baseTxt + cardsTxt;
       } else if (ev.type === 'quad_discard') {
         li.className = 'ev-quad';
         li.textContent = t('logQuad', { name: seatLabel(ev.seat), r: C.rankLabel(ev.rank) });
@@ -6446,11 +6560,14 @@ const RELEASE = 'v001';
 
   function renderRoundResult() {
     const ov = el('roundResult');
+    const reopenBtn = el('showResultBtn');
     if (app.state.phase !== 'ended') {
       ov.hidden = true;
+      if (reopenBtn) reopenBtn.hidden = true;
       return;
     }
-    ov.hidden = false;
+    ov.hidden = app.resultDismissed;
+    if (reopenBtn) reopenBtn.hidden = !app.resultDismissed;
     const st = app.state;
     el('resultHeadline').textContent = st.winner >= 0 ? t('roundComplete') : t('roundDraw');
     el('resultSub').textContent = st.winner >= 0
@@ -6513,27 +6630,6 @@ const RELEASE = 'v001';
       btn.classList.toggle('active', on);
       btn.setAttribute('aria-selected', on ? 'true' : 'false');
     }
-  }
-
-  // ---- Hint ----
-  function showHint() {
-    const vSeat = viewerSeatNow();
-    if (vSeat < 0 || C.activeSeatForState(app.state) !== vSeat) {
-      showToast(t('disabledHintNotTurn'));
-      return;
-    }
-    const vis = C.visibleStateFor(app.state, vSeat);
-    const res = AI.evaluatePosition(vis, { level: 6 });
-    if (!res.best) return;
-    if (res.best.kind === 'play') {
-      app.hintCards = res.best.action.cards.slice();
-      app.chosenRank = res.best.action.claimedRank;
-      app.selectedCards = res.best.action.cards.slice();
-      renderHand();
-      renderRankPicker();
-      renderActionButtons();
-    }
-    showToast(t('evalAdvicePrefix') + ' ' + formatEvalAction(res.best));
   }
 
   // ---- Mode / Variants / Seat Config Dialog ----
@@ -6609,8 +6705,6 @@ const RELEASE = 'v001';
       btn.classList.toggle('active', btn.dataset.preset === r.preset);
     }
     el('assistPolicySelect').value = app.assistPolicy;
-    el('feltSelect').value = document.documentElement.dataset.felt || 'pine';
-    el('fourColorToggle').checked = Boolean(prefs.fourColor);
     renderSeatConfigUI();
     el('modeDialog').showModal();
   }
@@ -6644,8 +6738,7 @@ const RELEASE = 'v001';
       for (let s = 0; s < pc; s++) app.aiSeats[s] = false;
     }
 
-    applyFelt(el('feltSelect').value);
-    syncFourColor(el('fourColorToggle').checked);
+    savePrefs();
     el('modeDialog').close();
     if (chosenMode !== 'p2p' && app.transport) disconnectP2P();
     initRoundState({ rules: newRules });
@@ -6866,11 +6959,15 @@ const RELEASE = 'v001';
     app.cryptoProtocol = proto;
     const dealt = proto.dealHands();
     app.seatInitialSlots = {};
+    app.cardToSlot = new Map();
     const initialHands = [];
     for (let s = 0; s < n; s++) {
       const pid = playerIds[s];
-      app.seatInitialSlots[pid] = proto.plan.hands[pid].slice();
-      initialHands.push(dealt[pid].slice());
+      const slots = proto.plan.hands[pid].slice();
+      const cards = dealt[pid].slice();
+      app.seatInitialSlots[pid] = slots;
+      for (let i = 0; i < slots.length; i++) app.cardToSlot.set(cards[i], slots[i]);
+      initialHands.push(cards);
     }
     initRoundState({ rules, initialHands, seed: Date.now() & 0xffffff });
     // Set cryptoVerified AFTER initRoundState (which resets it!)
@@ -6958,11 +7055,28 @@ const RELEASE = 'v001';
           if (app.isP2PHost) {
             const senderSeat = app.peerSeatMap.get(fromPeer);
             if (!Number.isInteger(senderSeat) || senderSeat < 1) return;
+            app.pendingUndoIsP2P = true;
+            app.pendingUndoRequesterPeer = fromPeer;
             el('undoReqDesc').textContent = t('undoRequestDesc', { name: seatLabel(senderSeat) });
           } else {
+            if (app.isSpectator) return;
+            app.pendingUndoIsP2P = true;
+            app.pendingUndoRequesterPeer = fromPeer;
             el('undoReqDesc').textContent = t('undoRequestDesc', { name: seatLabel(msg.fromSeat || 0) });
           }
-          el('undoReqDialog').showModal();
+          if (!el('undoReqDialog').open) el('undoReqDialog').showModal();
+        } else if (msg.type === 'undo_response' && app.isP2PHost) {
+          const senderSeat = app.peerSeatMap.get(fromPeer);
+          if (!Number.isInteger(senderSeat) || senderSeat < 1) return;
+          if (msg.accepted) {
+            applyUndoNow();
+            app.transport.broadcast({ type: 'undo_result', accepted: true });
+          } else {
+            showToast(t('undoDenied'));
+            app.transport.broadcast({ type: 'undo_result', accepted: false });
+          }
+        } else if (msg.type === 'undo_result' && !app.isP2PHost) {
+          showToast(t(msg.accepted ? 'undoAccepted' : 'undoDenied'));
         } else if (msg.type === 'mp_key_handover' && app.isP2PHost) {
           const senderSeat = app.peerSeatMap.get(fromPeer);
           if (!Number.isInteger(senderSeat) || senderSeat < 1) return;
@@ -7032,6 +7146,16 @@ const RELEASE = 'v001';
     st.challengeQueue = Array.isArray(msg.challengeQueue) ? msg.challengeQueue.slice() : [];
     st.lastPlay = msg.lastPlay || null;
     st.lastReveal = msg.lastReveal || null;
+    if (st.lastReveal) {
+      const rKey = `${msgRound}:${st.lastReveal.turnNo}:${st.lastReveal.challenger}:${st.lastReveal.target}`;
+      if (rKey !== app.lastRevealKey) {
+        app.lastRevealKey = rKey;
+        app.showRevealUntil = Date.now() + 2600;
+        if (app.revealTimer) clearTimeout(app.revealTimer);
+        app.revealTimer = setTimeout(() => { renderCenterStage(); }, 2700);
+      }
+    }
+    if (st.phase !== 'ended') app.resultDismissed = false;
     st.roundClaims = Array.isArray(msg.roundClaims) ? msg.roundClaims.slice() : [];
     st.pile = new Array(Number(msg.pileCount) || 0).fill(-1);
     st.burnedCount = Number(msg.burnedCount) || 0;
@@ -7097,10 +7221,24 @@ const RELEASE = 'v001';
       initRoundState({ rules: app.state.rules });
     };
     el('resultReplayBtn').onclick = () => {
-      el('roundResult').hidden = true;
+      app.resultDismissed = true;
+      renderRoundResult();
       switchMobileTab('record');
       switchSideTab('record');
     };
+    if (el('showResultBtn')) {
+      el('showResultBtn').onclick = () => {
+        app.resultDismissed = false;
+        renderRoundResult();
+      };
+    }
+    if (el('rankPillBtn')) {
+      el('rankPillBtn').onclick = () => {
+        if (el('rankPillBtn').disabled) return;
+        app.rankPickerOpen = !app.rankPickerOpen;
+        renderRankPicker();
+      };
+    }
 
     el('undoBtn').onclick = performUndo;
     el('redoBtn').onclick = performForward;
@@ -7109,13 +7247,27 @@ const RELEASE = 'v001';
       savePrefs();
       renderActionButtons();
       renderEval();
-      if (app.evalOn) {
+      if (app.evalOn && window.innerWidth > 959) {
         switchSideTab('eval');
-        if (window.innerWidth <= 959) switchMobileTab('eval');
       }
     };
 
     el('resetScoreBtn').onclick = () => {
+      const btn = el('resetScoreBtn');
+      if (!app.resetArmed) {
+        app.resetArmed = true;
+        if (btn) btn.textContent = t('resetConfirmBtn');
+        showToast(t('resetConfirm'));
+        if (app.resetConfirmTimer) clearTimeout(app.resetConfirmTimer);
+        app.resetConfirmTimer = setTimeout(() => {
+          app.resetArmed = false;
+          if (btn) btn.textContent = t('resetScores');
+        }, 3200);
+        return;
+      }
+      if (app.resetConfirmTimer) clearTimeout(app.resetConfirmTimer);
+      app.resetArmed = false;
+      if (btn) btn.textContent = t('resetScores');
       if (app.playMode === 'solo') app.matchScoresSolo = [0, 0, 0, 0];
       else app.matchScoresMulti = [0, 0, 0, 0];
       persistMatchScores();
@@ -7153,7 +7305,6 @@ const RELEASE = 'v001';
         showToast(t(vis.rules.mode === 'sequential' ? 'disabledHintSeqNoPass' : 'disabledHintNotTurn'));
       }
     };
-    el('hintBtn').onclick = showHint;
     el('puzzleHintBtn').onclick = () => {
       const pz = C.PUZZLES.find(p => p.id === app.activePuzzleId);
       if (pz) showToast(t(pz.hintKey));
@@ -7182,10 +7333,30 @@ const RELEASE = 'v001';
     // Undo consent modal
     el('undoAcceptBtn').onclick = () => {
       el('undoReqDialog').close();
+      if (app.pendingUndoIsP2P && app.playMode === 'p2p' && app.transport) {
+        app.pendingUndoIsP2P = false;
+        if (app.isP2PHost) {
+          applyUndoNow();
+          app.transport.broadcast({ type: 'undo_result', accepted: true });
+        } else {
+          app.transport.sendTo(app.transport.hostPeerId, { type: 'undo_response', accepted: true });
+        }
+        return;
+      }
+      app.pendingUndoIsP2P = false;
       applyUndoNow();
     };
     el('undoDeclineBtn').onclick = () => {
       el('undoReqDialog').close();
+      if (app.pendingUndoIsP2P && app.playMode === 'p2p' && app.transport) {
+        app.pendingUndoIsP2P = false;
+        if (app.isP2PHost) {
+          app.transport.broadcast({ type: 'undo_result', accepted: false });
+        } else {
+          app.transport.sendTo(app.transport.hostPeerId, { type: 'undo_response', accepted: false });
+        }
+      }
+      app.pendingUndoIsP2P = false;
       showToast(t('undoDenied'));
     };
 
@@ -7218,10 +7389,8 @@ const RELEASE = 'v001';
     };
     el('disconnectBtn').onclick = disconnectP2P;
 
-    // Appearance sync
-    el('feltSelect').onchange = ev => { applyFelt(ev.target.value); savePrefs(); };
+    // Appearance sync (Help dialog only)
     el('helpFeltSelect').onchange = ev => { applyFelt(ev.target.value); savePrefs(); };
-    el('fourColorToggle').onchange = ev => syncFourColor(ev.target.checked);
     el('helpFourColor').onchange = ev => syncFourColor(ev.target.checked);
 
     // Tabs
@@ -7355,7 +7524,6 @@ const RELEASE = 'v001';
   function init() {
     populateSelects();
     applyFelt(prefs.felt);
-    if (el('fourColorToggle')) el('fourColorToggle').checked = Boolean(prefs.fourColor);
     if (el('helpFourColor')) el('helpFourColor').checked = Boolean(prefs.fourColor);
     wireEvents();
     app.lang = resolveInitialLang();
