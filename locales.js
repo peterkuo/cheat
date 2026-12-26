@@ -20,6 +20,7 @@
     modePuzzle: 'Puzzle',
     aiDiffLabel: 'Lv.',
     seatYou: 'You',
+    seatWithYou: '{seat} (You)',
     seatWest: 'West',
     seatNorth: 'North',
     seatEast: 'East',
@@ -276,6 +277,7 @@
     modePuzzle: '殘局題庫',
     aiDiffLabel: 'Lv.',
     seatYou: '你',
+    seatWithYou: '{seat}（你）',
     seatWest: '西家',
     seatNorth: '北家',
     seatEast: '東家',
@@ -531,6 +533,7 @@
     modePuzzle: '残局题库',
     aiDiffLabel: 'Lv.',
     seatYou: '你',
+    seatWithYou: '{seat}（你）',
     seatWest: '西家',
     seatNorth: '北家',
     seatEast: '东家',
@@ -780,6 +783,7 @@
   const PACKS = {
     ja: {
       appTitle: 'ダウト トランプ', autoLang: '自動', modeSolo: 'AI 対戦', modeLocal: 'パス＆プレイ', modeP2P: 'オンライン',
+      seatYou: 'あなた', seatWithYou: '{seat}（あなた）', seatSouth: '南家', seatWest: '西家', seatNorth: '北家', seatEast: '東家',
       actCallBluff: 'ダウト！', actPlayFaceDown: '伏せて出す', actPass: 'パス', actNoCall: 'スルー',
       hint: 'ヒント', sortRank: '数字順', sortSuit: 'マーク順', deselect: '解除',
       undo: '↶ 戻す', forward: '↷ 進む', evalBtn: '◎ 評価', newRound: '↺ 新局', modeMenu: '☰ モード',
@@ -795,6 +799,7 @@
     },
     ko: {
       appTitle: '치트 블러프 포커', autoLang: '자동', modeSolo: 'AI 대전', modeLocal: '기기 공유', modeP2P: '온라인',
+      seatYou: '나', seatWithYou: '{seat} (나)', seatSouth: '남가', seatWest: '서가', seatNorth: '북가', seatEast: '동가',
       actCallBluff: '뻥이야!', actPlayFaceDown: '뒤집어 내기', actPass: '패스', actNoCall: '통과',
       hint: '힌트', sortRank: '숫자순', sortSuit: '무늬순', deselect: '해제',
       undo: '↶ 무르기', forward: '↷ 앞으로', evalBtn: '◎ 평가', newRound: '↺ 새 판', modeMenu: '☰ 모드',
@@ -810,6 +815,7 @@
     },
     es: {
       appTitle: 'Mentiroso Cartas', autoLang: 'Auto', modeSolo: 'Contra IA', modeLocal: 'Pasar y jugar', modeP2P: 'P2P en línea',
+      seatYou: 'Tú', seatWithYou: '{seat} (Tú)', seatSouth: 'Sur', seatWest: 'Oeste', seatNorth: 'Norte', seatEast: 'Este',
       actCallBluff: '¡Mentira!', actPlayFaceDown: 'Jugar oculta', actPass: 'Pasar', actNoCall: 'Dejar',
       hint: 'Pista', sortRank: 'Por valor', sortSuit: 'Por palo', deselect: 'Limpiar',
       undo: '↶ Deshacer', forward: '↷ Avanzar', evalBtn: '◎ Eval', newRound: '↺ Nueva', modeMenu: '☰ Modo',
@@ -823,6 +829,7 @@
     },
     pt: {
       appTitle: 'Blefe Cartas', autoLang: 'Auto', modeSolo: 'Contra IA', modeLocal: 'Passar e jogar', modeP2P: 'P2P online',
+      seatYou: 'Você', seatWithYou: '{seat} (Você)', seatSouth: 'Sul', seatWest: 'Oeste', seatNorth: 'Norte', seatEast: 'Leste',
       actCallBluff: 'Duvido!', actPlayFaceDown: 'Jogar virada', actPass: 'Passar', actNoCall: 'Deixar',
       hint: 'Dica', sortRank: 'Por valor', sortSuit: 'Por naipe', deselect: 'Limpar',
       undo: '↶ Voltar', forward: '↷ Avançar', evalBtn: '◎ Eval', newRound: '↺ Nova', modeMenu: '☰ Modo',
@@ -836,6 +843,7 @@
     },
     fr: {
       appTitle: 'Menteur Poker', autoLang: 'Auto', modeSolo: 'Solo IA', modeLocal: 'Passe et joue', modeP2P: 'P2P en ligne',
+      seatYou: 'Vous', seatWithYou: '{seat} (Vous)', seatSouth: 'Sud', seatWest: 'Ouest', seatNorth: 'Nord', seatEast: 'Est',
       actCallBluff: 'Menteur !', actPlayFaceDown: 'Poser cachée', actPass: 'Passer', actNoCall: 'Laisser',
       hint: 'Indice', sortRank: 'Par rang', sortSuit: 'Par couleur', deselect: 'Effacer',
       undo: '↶ Annuler', forward: '↷ Avancer', evalBtn: '◎ Éval', newRound: '↺ Nouvelle', modeMenu: '☰ Mode',
@@ -849,6 +857,7 @@
     },
     de: {
       appTitle: 'Lügner Kartenspiel', autoLang: 'Automatisch', modeSolo: 'Gegen KI', modeLocal: 'Weitergeben', modeP2P: 'Online-P2P',
+      seatYou: 'Du', seatWithYou: '{seat} (Du)', seatSouth: 'Süd', seatWest: 'West', seatNorth: 'Nord', seatEast: 'Ost',
       actCallBluff: 'Lügner!', actPlayFaceDown: 'Verdeckt legen', actPass: 'Passen', actNoCall: 'Lassen',
       hint: 'Hinweis', sortRank: 'Nach Wert', sortSuit: 'Nach Farbe', deselect: 'Leeren',
       undo: '↶ Zurück', forward: '↷ Vor', evalBtn: '◎ Analyse', newRound: '↺ Neu', modeMenu: '☰ Modus',
@@ -862,6 +871,7 @@
     },
     it: {
       appTitle: 'Dubito Carte', autoLang: 'Auto', modeSolo: 'Contro IA', modeLocal: 'Passa e gioca', modeP2P: 'P2P online',
+      seatYou: 'Tu', seatWithYou: '{seat} (Tu)', seatSouth: 'Sud', seatWest: 'Ovest', seatNorth: 'Nord', seatEast: 'Est',
       actCallBluff: 'Dubito!', actPlayFaceDown: 'Gioca coperta', actPass: 'Passa', actNoCall: 'Lascia',
       hint: 'Aiuto', sortRank: 'Per valore', sortSuit: 'Per seme', deselect: 'Pulisci',
       undo: '↶ Annulla', forward: '↷ Avanti', evalBtn: '◎ Eval', newRound: '↺ Nuova', modeMenu: '☰ Modo',
@@ -875,6 +885,7 @@
     },
     ru: {
       appTitle: 'Верю не верю', autoLang: 'Авто', modeSolo: 'С ИИ', modeLocal: 'На одном устр.', modeP2P: 'Онлайн P2P',
+      seatYou: 'Вы', seatWithYou: '{seat} (Вы)', seatSouth: 'Юг', seatWest: 'Запад', seatNorth: 'Север', seatEast: 'Восток',
       actCallBluff: 'Не верю!', actPlayFaceDown: 'Выложить', actPass: 'Пас', actNoCall: 'Пропуск',
       hint: 'Подсказка', sortRank: 'По рангу', sortSuit: 'По масти', deselect: 'Сброс',
       undo: '↶ Назад', forward: '↷ Вперёд', evalBtn: '◎ Оценка', newRound: '↺ Новая', modeMenu: '☰ Режим',
@@ -888,6 +899,7 @@
     },
     tr: {
       appTitle: 'Blöf İskambil', autoLang: 'Otomatik', modeSolo: 'YZ’ye karşı', modeLocal: 'Sıra paylaş', modeP2P: 'Çevrimiçi P2P',
+      seatYou: 'Sen', seatWithYou: '{seat} (Sen)', seatSouth: 'Güney', seatWest: 'Batı', seatNorth: 'Kuzey', seatEast: 'Doğu',
       actCallBluff: 'Blöf!', actPlayFaceDown: 'Kapalı at', actPass: 'Pas', actNoCall: 'Geç',
       hint: 'İpucu', sortRank: 'Değere göre', sortSuit: 'Renge göre', deselect: 'Temizle',
       undo: '↶ Geri al', forward: '↷ İleri', evalBtn: '◎ Analiz', newRound: '↺ Yeni', modeMenu: '☰ Mod',
@@ -901,6 +913,7 @@
     },
     ar: {
       appTitle: 'ورق الخداع', autoLang: 'تلقائي', modeSolo: 'ضد الذكاء', modeLocal: 'تمرير الجهاز', modeP2P: 'أونلاين',
+      seatYou: 'أنت', seatWithYou: '{seat} (أنت)', seatSouth: 'الجنوب', seatWest: 'الغرب', seatNorth: 'الشمال', seatEast: 'الشرق',
       actCallBluff: 'خداع!', actPlayFaceDown: 'العب مقلوبة', actPass: 'تخطي', actNoCall: 'ترك',
       hint: 'تلميح', sortRank: 'حسب الرقم', sortSuit: 'حسب الرمز', deselect: 'مسح',
       undo: '↶ تراجع', forward: '↷ للأمام', evalBtn: '◎ تقييم', newRound: '↺ جولة جديدة', modeMenu: '☰ الوضع',
@@ -914,6 +927,7 @@
     },
     hi: {
       appTitle: 'ब्लफ कार्ड गेम', autoLang: 'स्वतः', modeSolo: 'AI के विरुद्ध', modeLocal: 'पास एंड प्ले', modeP2P: 'ऑनलाइन',
+      seatYou: 'आप', seatWithYou: '{seat} (आप)', seatSouth: 'दक्षिण', seatWest: 'पश्चिम', seatNorth: 'उत्तर', seatEast: 'पूर्व',
       actCallBluff: 'ब्लफ!', actPlayFaceDown: 'उल्टा खेलें', actPass: 'पास', actNoCall: 'छोड़ें',
       hint: 'संकेत', sortRank: 'रैंक से', sortSuit: 'सूट से', deselect: 'साफ़ करें',
       undo: '↶ वापस', forward: '↷ आगे', evalBtn: '◎ मूल्यांकन', newRound: '↺ नया', modeMenu: '☰ मोड',
@@ -927,6 +941,7 @@
     },
     bn: {
       appTitle: 'ব্লাফ তাসের খেলা', autoLang: 'স্বয়ংক্রিয়', modeSolo: 'AI-এর সাথে', modeLocal: 'পাস ও প্লে', modeP2P: 'অনলাইন',
+      seatYou: 'আপনি', seatWithYou: '{seat} (আপনি)', seatSouth: 'দক্ষিণ', seatWest: 'পশ্চিম', seatNorth: 'উত্তর', seatEast: 'পূর্ব',
       actCallBluff: 'ব্লাফ!', actPlayFaceDown: 'উল্টো খেলুন', actPass: 'পাস', actNoCall: 'ছাড়ুন',
       hint: 'ইঙ্গিত', sortRank: 'সংখ্যা ক্রমে', sortSuit: 'রং ক্রমে', deselect: 'মুছুন',
       undo: '↶ পূর্বাবস্থা', forward: '↷ সামনে', evalBtn: '◎ বিশ্লেষণ', newRound: '↺ নতুন', modeMenu: '☰ মোড',
@@ -940,6 +955,7 @@
     },
     id: {
       appTitle: 'Kartu Bohong', autoLang: 'Otomatis', modeSolo: 'Lawan AI', modeLocal: 'Giliran Lokal', modeP2P: 'Online P2P',
+      seatYou: 'Anda', seatWithYou: '{seat} (Anda)', seatSouth: 'Selatan', seatWest: 'Barat', seatNorth: 'Utara', seatEast: 'Timur',
       actCallBluff: 'Bohong!', actPlayFaceDown: 'Main Tertutup', actPass: 'Lewat', actNoCall: 'Biarkan',
       hint: 'Saran', sortRank: 'Nilai', sortSuit: 'Motif', deselect: 'Batal Pilih',
       undo: '↶ Urung', forward: '↷ Maju', evalBtn: '◎ Evaluasi', newRound: '↺ Baru', modeMenu: '☰ Mode',
@@ -953,6 +969,7 @@
     },
     vi: {
       appTitle: 'Bài Nói Dối', autoLang: 'Tự động', modeSolo: 'Đấu AI', modeLocal: 'Chuyền máy', modeP2P: 'P2P Trực tuyến',
+      seatYou: 'Bạn', seatWithYou: '{seat} (Bạn)', seatSouth: 'Nam', seatWest: 'Tây', seatNorth: 'Bắc', seatEast: 'Đông',
       actCallBluff: 'Nói dối!', actPlayFaceDown: 'Đánh úp', actPass: 'Bỏ lượt', actNoCall: 'Bỏ qua',
       hint: 'Gợi ý', sortRank: 'Theo số', sortSuit: 'Theo chất', deselect: 'Bỏ chọn',
       undo: '↶ Hoàn tác', forward: '↷ Tiến tới', evalBtn: '◎ Đánh giá', newRound: '↺ Ván mới', modeMenu: '☰ Chế độ',
@@ -966,6 +983,7 @@
     },
     th: {
       appTitle: 'ไพ่โกหก', autoLang: 'อัตโนมัติ', modeSolo: 'เล่นกับ AI', modeLocal: 'สลับเครื่อง', modeP2P: 'ออนไลน์',
+      seatYou: 'คุณ', seatWithYou: '{seat} (คุณ)', seatSouth: 'ใต้', seatWest: 'ตะวันตก', seatNorth: 'เหนือ', seatEast: 'ตะวันออก',
       actCallBluff: 'โกหก!', actPlayFaceDown: 'ลงไพ่คว่ำ', actPass: 'ผ่าน', actNoCall: 'ปล่อย',
       hint: 'คำใบ้', sortRank: 'ตามแต้ม', sortSuit: 'ตามดอก', deselect: 'ล้าง',
       undo: '↶ ย้อนกลับ', forward: '↷ ไปข้างหน้า', evalBtn: '◎ วิเคราะห์', newRound: '↺ ตาใหม่', modeMenu: '☰ โหมด',

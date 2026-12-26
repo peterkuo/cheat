@@ -124,10 +124,10 @@ button, select, input, textarea { font: inherit; color: inherit; }
 }
 .icon-btn:hover { background: var(--surface-2); }
 
-/* Desktop Dual-Pane Single-Page Workspace */
+/* Desktop Dual-Pane Single-Page Workspace (base grid; overridden >= 960px for full-height left table) */
 .workspace {
   flex: 1; min-height: 0;
-  display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(328px, 1fr);
+  display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(308px, 344px);
   gap: 10px; padding: 8px 10px 10px; overflow: hidden;
 }
 .pane-table { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
@@ -211,6 +211,7 @@ html[data-felt="linen"] .claim-stage { background: rgba(44, 42, 38, 0.06); }
   position: absolute; inset: 0; border-radius: 7px;
   background: #2f5243; border: 1.5px solid #e8e2d4;
   box-shadow: 0 2px 5px rgba(0,0,0,0.28);
+  pointer-events: none;
 }
 .pile-layer::after {
   content: ""; position: absolute; inset: 5px; border-radius: 4px;
@@ -222,6 +223,7 @@ html[data-felt="linen"] .claim-stage { background: rgba(44, 42, 38, 0.06); }
   border-radius: 999px; background: var(--surface); color: var(--ink); border: 2px solid var(--accent);
   font-weight: 800; font-size: 0.85rem; font-variant-numeric: tabular-nums;
   display: inline-flex; align-items: center; justify-content: center;
+  pointer-events: none;
 }
 .pile-count-badge.huge { background: var(--danger); color: #fff; border-color: #fff; }
 
@@ -328,7 +330,7 @@ html[data-felt="linen"] .rank-picker-bar { background: rgba(44, 42, 38, 0.08); }
   padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 8px;
   width: 56px; flex-shrink: 0; transition: transform 120ms ease;
 }
-.card-btn svg.pcard-svg { width: 100%; height: auto; display: block; border-radius: 7px; box-shadow: 0 2px 4px rgba(0,0,0,0.22); }
+.card-btn svg.pcard-svg { width: 100%; height: auto; display: block; border-radius: 7px; box-shadow: 0 2px 4px rgba(0,0,0,0.22); pointer-events: none; }
 .card-btn.selected { transform: translateY(-8px); }
 .card-btn.hinted { transform: translateY(-4px); }
 .card-btn:disabled { opacity: 0.65; cursor: default; }
@@ -359,14 +361,23 @@ html[data-felt="linen"] .rank-picker-bar { background: rgba(44, 42, 38, 0.08); }
 /* Right Pane (Desktop) */
 .pane-side { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
 .side-toolbar {
-  display: flex; align-items: center; gap: 5px; flex-wrap: nowrap;
-  padding: 6px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(0, 1.78fr) minmax(0, 0.9fr) minmax(0, 0.88fr) minmax(0, 0.92fr);
+  gap: 4px; padding: 5px; border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--line);
+  flex-shrink: 0;
 }
-.undo-group { display: flex; align-items: center; gap: 2px; min-width: 0; }
-.undo-sep { color: var(--line); font-size: 0.85rem; }
+.undo-group {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface); overflow: hidden; min-width: 0;
+}
+.undo-group .tool-btn { border: none; border-radius: 0; background: transparent; padding: 0 3px; }
+.undo-sep { color: var(--line); font-size: 0.78rem; }
 .tool-btn {
-  min-height: 34px; padding: 0 7px; border-radius: 8px; border: 1px solid var(--line);
-  background: var(--surface); color: var(--ink); font-size: 0.76rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+  min-height: 36px; padding: 0 4px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); font-size: 0.74rem; font-weight: 700;
+  cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
 }
 .tool-btn:hover:not(:disabled) { background: var(--surface-2); }
 .tool-btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -383,6 +394,14 @@ html[data-felt="linen"] .rank-picker-bar { background: rgba(44, 42, 38, 0.08); }
   font-size: 0.72rem; color: var(--muted); padding: 1px 7px; border-radius: 999px;
   background: var(--surface-2); white-space: nowrap; font-variant-numeric: tabular-nums;
 }
+.eval-status-btn {
+  border: 1px solid var(--line); cursor: pointer; min-height: 26px; padding: 2px 9px;
+  font-weight: 700; transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.eval-status-btn:hover:not(:disabled) { background: var(--surface); border-color: var(--accent); color: var(--ink); }
+.eval-status-btn[aria-pressed="true"],
+.status-pill.on { background: #d8ebe0; color: #1f4d35; border-color: #9ec8ae; }
+.eval-status-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .over-badge {
   font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 999px;
   background: var(--danger); color: #fff; white-space: nowrap;
@@ -390,10 +409,10 @@ html[data-felt="linen"] .rank-picker-bar { background: rgba(44, 42, 38, 0.08); }
 
 .sb-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
 .sb-cell {
-  padding: 4px 6px; border-radius: 8px; background: var(--surface-2); text-align: center;
+  padding: 4px 3px; border-radius: 8px; background: var(--surface-2); text-align: center;
   display: flex; flex-direction: column; gap: 1px; font-variant-numeric: tabular-nums; min-width: 0;
 }
-.sb-cell .sb-name { font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-cell .sb-name { font-size: 0.66rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sb-cell .sb-val { font-size: 0.92rem; font-weight: 800; }
 .sb-cell .sb-val.pos { color: #1f6b43; }
 .sb-cell .sb-val.neg { color: var(--danger); }
@@ -482,11 +501,26 @@ html[data-felt="linen"] .rank-picker-bar { background: rgba(44, 42, 38, 0.08); }
   display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 15;
 }
 .result-card {
+  position: relative;
   width: 100%; max-width: 520px; max-height: 92%; overflow-y: auto;
   background: var(--surface); color: var(--ink); border-radius: 16px;
   border: 2px solid var(--gold); padding: 16px; display: flex; flex-direction: column; gap: 10px;
 }
-.result-title { margin: 0; font-size: 1.25rem; text-align: center; }
+.result-close-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  font-size: 1.05rem;
+}
+html[dir="rtl"] .result-close-btn {
+  right: auto;
+  left: 8px;
+}
+.result-title { margin: 0; padding: 0 36px; font-size: 1.25rem; text-align: center; }
 .result-sub { margin: 0; font-size: 0.85rem; color: var(--muted); text-align: center; }
 .result-crypto { font-size: 0.78rem; padding: 5px 10px; border-radius: 8px; background: #e8f5ed; color: #1b5e3a; text-align: center; font-weight: 700; }
 .result-scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 6px; }
@@ -587,6 +621,56 @@ html[data-felt="linen"] .rank-picker-bar { background: rgba(44, 42, 38, 0.08); }
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25); pointer-events: none; max-width: 90vw; text-align: center;
 }
 
+/* Desktop >= 960px: Left 100% full-height felt table, topbar tucked cleanly at top of right sidebar */
+@media (min-width: 960px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(308px, 344px);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 8px;
+    padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) 8px 8px;
+  }
+  .workspace { display: contents; }
+  .pane-table { grid-column: 1; grid-row: 1 / 3; min-height: 0; }
+  .topbar {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 4px 2px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand-row {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .top-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .ctrl-select { height: 38px; }
+  .level-select { min-width: 64px; padding: 0 6px; }
+  .lang-select { flex: 1 1 auto; min-width: 0; }
+  .icon-btn { width: 38px; height: 38px; min-width: 38px; }
+  .pane-side {
+    grid-column: 2;
+    grid-row: 2;
+    padding-top: 8px;
+  }
+  .table-felt { padding: 12px 16px 14px; }
+  .claim-stage { max-width: 660px; gap: 22px; padding: 14px 18px; }
+  .pile-visual-wrap { width: 100px; height: 128px; }
+  .discard-pile { width: 78px; height: 110px; }
+  .claim-big { font-size: 2rem; }
+  .reveal-strip { max-width: 660px; padding: 10px 14px; }
+  .rev-card-item svg.pcard-svg { width: 66px; height: 94px; }
+  .seat-backs { height: 22px; }
+  .pcard-mini-back { width: 13px; height: 19px; }
+  .player-hand { min-height: 104px; max-height: 210px; gap: 5px; }
+  .card-btn { width: clamp(58px, 4.9vw, 88px); }
+}
+
 /* Mobile 4-tab layout (<= 959px) */
 .mobile-tabs { display: none; }
 @media (max-width: 959px) {
@@ -608,12 +692,15 @@ html[data-felt="linen"] .rank-picker-bar { background: rgba(44, 42, 38, 0.08); }
   .pane-side { display: contents; }
   .side-toolbar {
     order: 0; flex-shrink: 0;
-    display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(0, 0.9fr) minmax(0, 0.88fr) minmax(0, 0.92fr);
+    align-items: center;
     gap: 4px; padding: 4px 5px;
   }
-  .undo-group { gap: 2px; flex-shrink: 1; }
+  .undo-group { gap: 0; flex-shrink: 1; }
+  .undo-group .tool-btn { padding: 0 2px; }
   .undo-sep { font-size: 0.72rem; }
-  .tool-btn { min-height: 40px; padding: 0 6px; font-size: 0.73rem; }
+  .tool-btn { min-height: 40px; padding: 0 4px; font-size: 0.73rem; }
   .side-tabs { display: none; }
 
   .pane-table { order: 1; flex: 1; min-height: 0; }
@@ -790,7 +877,7 @@ html[data-felt="linen"] .rank-picker-bar { background: rgba(44, 42, 38, 0.08); }
           <div class="self-zone">
             <div id="seat0" class="self-meta">
               <div class="seat-chip self-chip">
-                <span class="seat-name" id="seat0Name">You</span>
+                <span class="seat-name" id="seat0Name">South (You)</span>
                 <span class="seat-role" id="seat0Role">Human</span>
                 <span class="seat-count" id="seat0Count" dir="ltr">13</span>
               </div>
@@ -820,6 +907,7 @@ html[data-felt="linen"] .rank-picker-bar { background: rgba(44, 42, 38, 0.08); }
           <!-- End-of-Round Showdown Overlay inside table -->
           <div id="roundResult" class="round-result" hidden>
             <div class="result-card">
+              <button id="resultCloseBtn" type="button" class="icon-btn result-close-btn" aria-label="Close">×</button>
               <h2 id="resultHeadline" class="result-title">Round Complete</h2>
               <p id="resultSub" class="result-sub"></p>
               <div id="resultCrypto" class="result-crypto" hidden></div>
@@ -905,7 +993,7 @@ html[data-felt="linen"] .rank-picker-bar { background: rgba(44, 42, 38, 0.08); }
         <section class="side-card panel-eval" aria-label="Evaluation">
           <div class="card-head">
             <h2 data-text="evalTitle">◎ Evaluation</h2>
-            <span id="evalStatusTag" class="status-pill">Off</span>
+            <button id="evalStatusTag" type="button" class="status-pill eval-status-btn" aria-pressed="false">Off</button>
           </div>
           <div id="evalBody" class="eval-body">
             <p class="eval-empty" data-text="evalPrompt">Enable “◎ Eval” for Bayesian bluff odds, EV rankings, and call/bluff advice using only public info and your hand.</p>
@@ -1181,6 +1269,7 @@ const RELEASE = 'v002';
     modePuzzle: 'Puzzle',
     aiDiffLabel: 'Lv.',
     seatYou: 'You',
+    seatWithYou: '{seat} (You)',
     seatWest: 'West',
     seatNorth: 'North',
     seatEast: 'East',
@@ -1437,6 +1526,7 @@ const RELEASE = 'v002';
     modePuzzle: '殘局題庫',
     aiDiffLabel: 'Lv.',
     seatYou: '你',
+    seatWithYou: '{seat}（你）',
     seatWest: '西家',
     seatNorth: '北家',
     seatEast: '東家',
@@ -1692,6 +1782,7 @@ const RELEASE = 'v002';
     modePuzzle: '残局题库',
     aiDiffLabel: 'Lv.',
     seatYou: '你',
+    seatWithYou: '{seat}（你）',
     seatWest: '西家',
     seatNorth: '北家',
     seatEast: '东家',
@@ -1941,6 +2032,7 @@ const RELEASE = 'v002';
   const PACKS = {
     ja: {
       appTitle: 'ダウト トランプ', autoLang: '自動', modeSolo: 'AI 対戦', modeLocal: 'パス＆プレイ', modeP2P: 'オンライン',
+      seatYou: 'あなた', seatWithYou: '{seat}（あなた）', seatSouth: '南家', seatWest: '西家', seatNorth: '北家', seatEast: '東家',
       actCallBluff: 'ダウト！', actPlayFaceDown: '伏せて出す', actPass: 'パス', actNoCall: 'スルー',
       hint: 'ヒント', sortRank: '数字順', sortSuit: 'マーク順', deselect: '解除',
       undo: '↶ 戻す', forward: '↷ 進む', evalBtn: '◎ 評価', newRound: '↺ 新局', modeMenu: '☰ モード',
@@ -1956,6 +2048,7 @@ const RELEASE = 'v002';
     },
     ko: {
       appTitle: '치트 블러프 포커', autoLang: '자동', modeSolo: 'AI 대전', modeLocal: '기기 공유', modeP2P: '온라인',
+      seatYou: '나', seatWithYou: '{seat} (나)', seatSouth: '남가', seatWest: '서가', seatNorth: '북가', seatEast: '동가',
       actCallBluff: '뻥이야!', actPlayFaceDown: '뒤집어 내기', actPass: '패스', actNoCall: '통과',
       hint: '힌트', sortRank: '숫자순', sortSuit: '무늬순', deselect: '해제',
       undo: '↶ 무르기', forward: '↷ 앞으로', evalBtn: '◎ 평가', newRound: '↺ 새 판', modeMenu: '☰ 모드',
@@ -1971,6 +2064,7 @@ const RELEASE = 'v002';
     },
     es: {
       appTitle: 'Mentiroso Cartas', autoLang: 'Auto', modeSolo: 'Contra IA', modeLocal: 'Pasar y jugar', modeP2P: 'P2P en línea',
+      seatYou: 'Tú', seatWithYou: '{seat} (Tú)', seatSouth: 'Sur', seatWest: 'Oeste', seatNorth: 'Norte', seatEast: 'Este',
       actCallBluff: '¡Mentira!', actPlayFaceDown: 'Jugar oculta', actPass: 'Pasar', actNoCall: 'Dejar',
       hint: 'Pista', sortRank: 'Por valor', sortSuit: 'Por palo', deselect: 'Limpiar',
       undo: '↶ Deshacer', forward: '↷ Avanzar', evalBtn: '◎ Eval', newRound: '↺ Nueva', modeMenu: '☰ Modo',
@@ -1984,6 +2078,7 @@ const RELEASE = 'v002';
     },
     pt: {
       appTitle: 'Blefe Cartas', autoLang: 'Auto', modeSolo: 'Contra IA', modeLocal: 'Passar e jogar', modeP2P: 'P2P online',
+      seatYou: 'Você', seatWithYou: '{seat} (Você)', seatSouth: 'Sul', seatWest: 'Oeste', seatNorth: 'Norte', seatEast: 'Leste',
       actCallBluff: 'Duvido!', actPlayFaceDown: 'Jogar virada', actPass: 'Passar', actNoCall: 'Deixar',
       hint: 'Dica', sortRank: 'Por valor', sortSuit: 'Por naipe', deselect: 'Limpar',
       undo: '↶ Voltar', forward: '↷ Avançar', evalBtn: '◎ Eval', newRound: '↺ Nova', modeMenu: '☰ Modo',
@@ -1997,6 +2092,7 @@ const RELEASE = 'v002';
     },
     fr: {
       appTitle: 'Menteur Poker', autoLang: 'Auto', modeSolo: 'Solo IA', modeLocal: 'Passe et joue', modeP2P: 'P2P en ligne',
+      seatYou: 'Vous', seatWithYou: '{seat} (Vous)', seatSouth: 'Sud', seatWest: 'Ouest', seatNorth: 'Nord', seatEast: 'Est',
       actCallBluff: 'Menteur !', actPlayFaceDown: 'Poser cachée', actPass: 'Passer', actNoCall: 'Laisser',
       hint: 'Indice', sortRank: 'Par rang', sortSuit: 'Par couleur', deselect: 'Effacer',
       undo: '↶ Annuler', forward: '↷ Avancer', evalBtn: '◎ Éval', newRound: '↺ Nouvelle', modeMenu: '☰ Mode',
@@ -2010,6 +2106,7 @@ const RELEASE = 'v002';
     },
     de: {
       appTitle: 'Lügner Kartenspiel', autoLang: 'Automatisch', modeSolo: 'Gegen KI', modeLocal: 'Weitergeben', modeP2P: 'Online-P2P',
+      seatYou: 'Du', seatWithYou: '{seat} (Du)', seatSouth: 'Süd', seatWest: 'West', seatNorth: 'Nord', seatEast: 'Ost',
       actCallBluff: 'Lügner!', actPlayFaceDown: 'Verdeckt legen', actPass: 'Passen', actNoCall: 'Lassen',
       hint: 'Hinweis', sortRank: 'Nach Wert', sortSuit: 'Nach Farbe', deselect: 'Leeren',
       undo: '↶ Zurück', forward: '↷ Vor', evalBtn: '◎ Analyse', newRound: '↺ Neu', modeMenu: '☰ Modus',
@@ -2023,6 +2120,7 @@ const RELEASE = 'v002';
     },
     it: {
       appTitle: 'Dubito Carte', autoLang: 'Auto', modeSolo: 'Contro IA', modeLocal: 'Passa e gioca', modeP2P: 'P2P online',
+      seatYou: 'Tu', seatWithYou: '{seat} (Tu)', seatSouth: 'Sud', seatWest: 'Ovest', seatNorth: 'Nord', seatEast: 'Est',
       actCallBluff: 'Dubito!', actPlayFaceDown: 'Gioca coperta', actPass: 'Passa', actNoCall: 'Lascia',
       hint: 'Aiuto', sortRank: 'Per valore', sortSuit: 'Per seme', deselect: 'Pulisci',
       undo: '↶ Annulla', forward: '↷ Avanti', evalBtn: '◎ Eval', newRound: '↺ Nuova', modeMenu: '☰ Modo',
@@ -2036,6 +2134,7 @@ const RELEASE = 'v002';
     },
     ru: {
       appTitle: 'Верю не верю', autoLang: 'Авто', modeSolo: 'С ИИ', modeLocal: 'На одном устр.', modeP2P: 'Онлайн P2P',
+      seatYou: 'Вы', seatWithYou: '{seat} (Вы)', seatSouth: 'Юг', seatWest: 'Запад', seatNorth: 'Север', seatEast: 'Восток',
       actCallBluff: 'Не верю!', actPlayFaceDown: 'Выложить', actPass: 'Пас', actNoCall: 'Пропуск',
       hint: 'Подсказка', sortRank: 'По рангу', sortSuit: 'По масти', deselect: 'Сброс',
       undo: '↶ Назад', forward: '↷ Вперёд', evalBtn: '◎ Оценка', newRound: '↺ Новая', modeMenu: '☰ Режим',
@@ -2049,6 +2148,7 @@ const RELEASE = 'v002';
     },
     tr: {
       appTitle: 'Blöf İskambil', autoLang: 'Otomatik', modeSolo: 'YZ’ye karşı', modeLocal: 'Sıra paylaş', modeP2P: 'Çevrimiçi P2P',
+      seatYou: 'Sen', seatWithYou: '{seat} (Sen)', seatSouth: 'Güney', seatWest: 'Batı', seatNorth: 'Kuzey', seatEast: 'Doğu',
       actCallBluff: 'Blöf!', actPlayFaceDown: 'Kapalı at', actPass: 'Pas', actNoCall: 'Geç',
       hint: 'İpucu', sortRank: 'Değere göre', sortSuit: 'Renge göre', deselect: 'Temizle',
       undo: '↶ Geri al', forward: '↷ İleri', evalBtn: '◎ Analiz', newRound: '↺ Yeni', modeMenu: '☰ Mod',
@@ -2062,6 +2162,7 @@ const RELEASE = 'v002';
     },
     ar: {
       appTitle: 'ورق الخداع', autoLang: 'تلقائي', modeSolo: 'ضد الذكاء', modeLocal: 'تمرير الجهاز', modeP2P: 'أونلاين',
+      seatYou: 'أنت', seatWithYou: '{seat} (أنت)', seatSouth: 'الجنوب', seatWest: 'الغرب', seatNorth: 'الشمال', seatEast: 'الشرق',
       actCallBluff: 'خداع!', actPlayFaceDown: 'العب مقلوبة', actPass: 'تخطي', actNoCall: 'ترك',
       hint: 'تلميح', sortRank: 'حسب الرقم', sortSuit: 'حسب الرمز', deselect: 'مسح',
       undo: '↶ تراجع', forward: '↷ للأمام', evalBtn: '◎ تقييم', newRound: '↺ جولة جديدة', modeMenu: '☰ الوضع',
@@ -2075,6 +2176,7 @@ const RELEASE = 'v002';
     },
     hi: {
       appTitle: 'ब्लफ कार्ड गेम', autoLang: 'स्वतः', modeSolo: 'AI के विरुद्ध', modeLocal: 'पास एंड प्ले', modeP2P: 'ऑनलाइन',
+      seatYou: 'आप', seatWithYou: '{seat} (आप)', seatSouth: 'दक्षिण', seatWest: 'पश्चिम', seatNorth: 'उत्तर', seatEast: 'पूर्व',
       actCallBluff: 'ब्लफ!', actPlayFaceDown: 'उल्टा खेलें', actPass: 'पास', actNoCall: 'छोड़ें',
       hint: 'संकेत', sortRank: 'रैंक से', sortSuit: 'सूट से', deselect: 'साफ़ करें',
       undo: '↶ वापस', forward: '↷ आगे', evalBtn: '◎ मूल्यांकन', newRound: '↺ नया', modeMenu: '☰ मोड',
@@ -2088,6 +2190,7 @@ const RELEASE = 'v002';
     },
     bn: {
       appTitle: 'ব্লাফ তাসের খেলা', autoLang: 'স্বয়ংক্রিয়', modeSolo: 'AI-এর সাথে', modeLocal: 'পাস ও প্লে', modeP2P: 'অনলাইন',
+      seatYou: 'আপনি', seatWithYou: '{seat} (আপনি)', seatSouth: 'দক্ষিণ', seatWest: 'পশ্চিম', seatNorth: 'উত্তর', seatEast: 'পূর্ব',
       actCallBluff: 'ব্লাফ!', actPlayFaceDown: 'উল্টো খেলুন', actPass: 'পাস', actNoCall: 'ছাড়ুন',
       hint: 'ইঙ্গিত', sortRank: 'সংখ্যা ক্রমে', sortSuit: 'রং ক্রমে', deselect: 'মুছুন',
       undo: '↶ পূর্বাবস্থা', forward: '↷ সামনে', evalBtn: '◎ বিশ্লেষণ', newRound: '↺ নতুন', modeMenu: '☰ মোড',
@@ -2101,6 +2204,7 @@ const RELEASE = 'v002';
     },
     id: {
       appTitle: 'Kartu Bohong', autoLang: 'Otomatis', modeSolo: 'Lawan AI', modeLocal: 'Giliran Lokal', modeP2P: 'Online P2P',
+      seatYou: 'Anda', seatWithYou: '{seat} (Anda)', seatSouth: 'Selatan', seatWest: 'Barat', seatNorth: 'Utara', seatEast: 'Timur',
       actCallBluff: 'Bohong!', actPlayFaceDown: 'Main Tertutup', actPass: 'Lewat', actNoCall: 'Biarkan',
       hint: 'Saran', sortRank: 'Nilai', sortSuit: 'Motif', deselect: 'Batal Pilih',
       undo: '↶ Urung', forward: '↷ Maju', evalBtn: '◎ Evaluasi', newRound: '↺ Baru', modeMenu: '☰ Mode',
@@ -2114,6 +2218,7 @@ const RELEASE = 'v002';
     },
     vi: {
       appTitle: 'Bài Nói Dối', autoLang: 'Tự động', modeSolo: 'Đấu AI', modeLocal: 'Chuyền máy', modeP2P: 'P2P Trực tuyến',
+      seatYou: 'Bạn', seatWithYou: '{seat} (Bạn)', seatSouth: 'Nam', seatWest: 'Tây', seatNorth: 'Bắc', seatEast: 'Đông',
       actCallBluff: 'Nói dối!', actPlayFaceDown: 'Đánh úp', actPass: 'Bỏ lượt', actNoCall: 'Bỏ qua',
       hint: 'Gợi ý', sortRank: 'Theo số', sortSuit: 'Theo chất', deselect: 'Bỏ chọn',
       undo: '↶ Hoàn tác', forward: '↷ Tiến tới', evalBtn: '◎ Đánh giá', newRound: '↺ Ván mới', modeMenu: '☰ Chế độ',
@@ -2127,6 +2232,7 @@ const RELEASE = 'v002';
     },
     th: {
       appTitle: 'ไพ่โกหก', autoLang: 'อัตโนมัติ', modeSolo: 'เล่นกับ AI', modeLocal: 'สลับเครื่อง', modeP2P: 'ออนไลน์',
+      seatYou: 'คุณ', seatWithYou: '{seat} (คุณ)', seatSouth: 'ใต้', seatWest: 'ตะวันตก', seatNorth: 'เหนือ', seatEast: 'ตะวันออก',
       actCallBluff: 'โกหก!', actPlayFaceDown: 'ลงไพ่คว่ำ', actPass: 'ผ่าน', actNoCall: 'ปล่อย',
       hint: 'คำใบ้', sortRank: 'ตามแต้ม', sortSuit: 'ตามดอก', deselect: 'ล้าง',
       undo: '↶ ย้อนกลับ', forward: '↷ ไปข้างหน้า', evalBtn: '◎ วิเคราะห์', newRound: '↺ ตาใหม่', modeMenu: '☰ โหมด',
@@ -5496,12 +5602,13 @@ const RELEASE = 'v002';
   }
 
   function seatLabel(seat) {
-    if (app.playMode === 'solo' && seat === 0) return t('seatYou');
     const n = app.state ? app.state.rules.playerCount : prefs.rules.playerCount;
-    if (n === 3) {
-      return [t('seatSouth'), t('seatWest'), t('seatEast')][seat] || ('P' + (seat + 1));
-    }
-    return [t('seatSouth'), t('seatWest'), t('seatNorth'), t('seatEast')][seat] || ('P' + (seat + 1));
+    const base = n === 3
+      ? ([t('seatSouth'), t('seatWest'), t('seatEast')][seat] || ('P' + (seat + 1)))
+      : ([t('seatSouth'), t('seatWest'), t('seatNorth'), t('seatEast')][seat] || ('P' + (seat + 1)));
+    if (app.playMode === 'solo' && seat === 0) return t('seatWithYou', { seat: base });
+    if (app.playMode === 'p2p' && !app.isSpectator && seat === app.mySeat) return t('seatWithYou', { seat: base });
+    return base;
   }
 
   function savePrefs() {
@@ -5641,12 +5748,31 @@ const RELEASE = 'v002';
     return 0;
   }
 
-  function isEvalAllowedForSeat(seat) {
-    if (app.playMode === 'solo') return app.evalOn;
+  function canUseEvalByPolicy(seat) {
+    if (app.playMode === 'solo') return true;
     if (app.assistPolicy === 'off') return false;
-    if (app.assistPolicy === 'all') return app.evalOn;
-    if (app.assistPolicy === 'seat0') return seat === 0 && app.evalOn;
+    if (app.assistPolicy === 'all') return true;
+    if (app.assistPolicy === 'seat0') return seat === 0;
     return false;
+  }
+
+  function isEvalAllowedForSeat(seat) {
+    return canUseEvalByPolicy(seat) && app.evalOn;
+  }
+
+  function toggleEval(fromHeaderToggle) {
+    const vSeat = viewerSeatNow();
+    if (!canUseEvalByPolicy(vSeat)) {
+      showToast(t('assistPolicy') + ': ' + t('assistOff'));
+      return;
+    }
+    app.evalOn = !app.evalOn;
+    savePrefs();
+    renderActionButtons();
+    renderEval();
+    if (fromHeaderToggle && app.evalOn && window.innerWidth > 959) {
+      switchSideTab('eval');
+    }
   }
 
   function pushSnapshot(st) {
@@ -6330,6 +6456,7 @@ const RELEASE = 'v002';
       const nm = document.createElement('span');
       nm.className = 'sb-name';
       nm.textContent = seatLabel(s);
+      nm.title = seatLabel(s);
       const val = document.createElement('span');
       const v = C.cleanZero(scores[s] || 0);
       val.className = 'sb-val ' + (v > 0 ? 'pos' : v < 0 ? 'neg' : '');
@@ -6478,8 +6605,12 @@ const RELEASE = 'v002';
     const tag = el('evalStatusTag');
     const mobileBar = el('mobileEvalBar');
     const vSeat = viewerSeatNow();
-    const allowed = isEvalAllowedForSeat(vSeat);
+    const policyOk = canUseEvalByPolicy(vSeat);
+    const allowed = policyOk && app.evalOn;
     tag.textContent = allowed ? t('evalOn') : t('evalOff');
+    tag.setAttribute('aria-pressed', allowed ? 'true' : 'false');
+    tag.classList.toggle('on', allowed);
+    tag.disabled = !policyOk;
     body.textContent = '';
 
     if (!allowed || (app.playMode === 'local' && !app.curtainUnlocked)) {
@@ -7226,6 +7357,12 @@ const RELEASE = 'v002';
       switchMobileTab('record');
       switchSideTab('record');
     };
+    if (el('resultCloseBtn')) {
+      el('resultCloseBtn').onclick = () => {
+        app.resultDismissed = true;
+        renderRoundResult();
+      };
+    }
     if (el('showResultBtn')) {
       el('showResultBtn').onclick = () => {
         app.resultDismissed = false;
@@ -7242,15 +7379,10 @@ const RELEASE = 'v002';
 
     el('undoBtn').onclick = performUndo;
     el('redoBtn').onclick = performForward;
-    el('evalToggleBtn').onclick = () => {
-      app.evalOn = !app.evalOn;
-      savePrefs();
-      renderActionButtons();
-      renderEval();
-      if (app.evalOn && window.innerWidth > 959) {
-        switchSideTab('eval');
-      }
-    };
+    el('evalToggleBtn').onclick = () => toggleEval(true);
+    if (el('evalStatusTag')) {
+      el('evalStatusTag').onclick = () => toggleEval(false);
+    }
 
     el('resetScoreBtn').onclick = () => {
       const btn = el('resetScoreBtn');

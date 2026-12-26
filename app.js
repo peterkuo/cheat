@@ -149,12 +149,13 @@
   }
 
   function seatLabel(seat) {
-    if (app.playMode === 'solo' && seat === 0) return t('seatYou');
     const n = app.state ? app.state.rules.playerCount : prefs.rules.playerCount;
-    if (n === 3) {
-      return [t('seatSouth'), t('seatWest'), t('seatEast')][seat] || ('P' + (seat + 1));
-    }
-    return [t('seatSouth'), t('seatWest'), t('seatNorth'), t('seatEast')][seat] || ('P' + (seat + 1));
+    const base = n === 3
+      ? ([t('seatSouth'), t('seatWest'), t('seatEast')][seat] || ('P' + (seat + 1)))
+      : ([t('seatSouth'), t('seatWest'), t('seatNorth'), t('seatEast')][seat] || ('P' + (seat + 1)));
+    if (app.playMode === 'solo' && seat === 0) return t('seatWithYou', { seat: base });
+    if (app.playMode === 'p2p' && !app.isSpectator && seat === app.mySeat) return t('seatWithYou', { seat: base });
+    return base;
   }
 
   function savePrefs() {
@@ -294,12 +295,31 @@
     return 0;
   }
 
-  function isEvalAllowedForSeat(seat) {
-    if (app.playMode === 'solo') return app.evalOn;
+  function canUseEvalByPolicy(seat) {
+    if (app.playMode === 'solo') return true;
     if (app.assistPolicy === 'off') return false;
-    if (app.assistPolicy === 'all') return app.evalOn;
-    if (app.assistPolicy === 'seat0') return seat === 0 && app.evalOn;
+    if (app.assistPolicy === 'all') return true;
+    if (app.assistPolicy === 'seat0') return seat === 0;
     return false;
+  }
+
+  function isEvalAllowedForSeat(seat) {
+    return canUseEvalByPolicy(seat) && app.evalOn;
+  }
+
+  function toggleEval(fromHeaderToggle) {
+    const vSeat = viewerSeatNow();
+    if (!canUseEvalByPolicy(vSeat)) {
+      showToast(t('assistPolicy') + ': ' + t('assistOff'));
+      return;
+    }
+    app.evalOn = !app.evalOn;
+    savePrefs();
+    renderActionButtons();
+    renderEval();
+    if (fromHeaderToggle && app.evalOn && window.innerWidth > 959) {
+      switchSideTab('eval');
+    }
   }
 
   function pushSnapshot(st) {
@@ -983,6 +1003,7 @@
       const nm = document.createElement('span');
       nm.className = 'sb-name';
       nm.textContent = seatLabel(s);
+      nm.title = seatLabel(s);
       const val = document.createElement('span');
       const v = C.cleanZero(scores[s] || 0);
       val.className = 'sb-val ' + (v > 0 ? 'pos' : v < 0 ? 'neg' : '');
@@ -1131,8 +1152,12 @@
     const tag = el('evalStatusTag');
     const mobileBar = el('mobileEvalBar');
     const vSeat = viewerSeatNow();
-    const allowed = isEvalAllowedForSeat(vSeat);
+    const policyOk = canUseEvalByPolicy(vSeat);
+    const allowed = policyOk && app.evalOn;
     tag.textContent = allowed ? t('evalOn') : t('evalOff');
+    tag.setAttribute('aria-pressed', allowed ? 'true' : 'false');
+    tag.classList.toggle('on', allowed);
+    tag.disabled = !policyOk;
     body.textContent = '';
 
     if (!allowed || (app.playMode === 'local' && !app.curtainUnlocked)) {
@@ -1879,6 +1904,12 @@
       switchMobileTab('record');
       switchSideTab('record');
     };
+    if (el('resultCloseBtn')) {
+      el('resultCloseBtn').onclick = () => {
+        app.resultDismissed = true;
+        renderRoundResult();
+      };
+    }
     if (el('showResultBtn')) {
       el('showResultBtn').onclick = () => {
         app.resultDismissed = false;
@@ -1895,15 +1926,10 @@
 
     el('undoBtn').onclick = performUndo;
     el('redoBtn').onclick = performForward;
-    el('evalToggleBtn').onclick = () => {
-      app.evalOn = !app.evalOn;
-      savePrefs();
-      renderActionButtons();
-      renderEval();
-      if (app.evalOn && window.innerWidth > 959) {
-        switchSideTab('eval');
-      }
-    };
+    el('evalToggleBtn').onclick = () => toggleEval(true);
+    if (el('evalStatusTag')) {
+      el('evalStatusTag').onclick = () => toggleEval(false);
+    }
 
     el('resetScoreBtn').onclick = () => {
       const btn = el('resetScoreBtn');

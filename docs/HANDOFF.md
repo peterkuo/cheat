@@ -111,3 +111,17 @@ node tools/publish-app.mjs cheat --sync --queue
   - `node tools/test-properties.mjs` → `PASS`（52 張守恆、10/10 殘局、1,800 零偷窺、60/60 牌譜）
   - `node tools/test-e2e-edge.mjs` → `PASS`（含手機牌桌工具列可見、44px 熱區、宣言膠囊展開收合、翻牌紀錄、P2P 訪客實點抓吹牛同步，0 錯誤）
   - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs cheat` → `5/5 gates PASS`
+
+## 版面與 UI 規範對齊（2026-12-27，未升版）
+- **對齊依據**：最新修訂 `POKER-GAME-SPEC.md`（參考 `tripeaks-solitaire/style.css` 黃金範本）。
+- **主要變更**：
+  1. **桌機 >= 960px 左側 100% 全滿屏大牌桌**：以 CSS Grid（`minmax(0, 1fr) minmax(308px, 344px)`）搭配 `.workspace { display: contents }` 將 `.topbar` 收進右側欄最上方（零重複 DOM id），左側牌桌滿高 `782px`（1280×800）；桌面 `.card-btn` 自適應放大至 `clamp(58px, 4.9vw, 88px)`（1280×800 實測 `63px`），並同步放大中央牌堆與翻牌區。將 `@media (min-width: 960px)` 置於基礎規則後避開 CSS cascade 覆寫。手機 `390×844` 維持精簡頂列＋滿版牌桌＋底部 4 分頁、0px 水平溢出。
+  2. **明確標示玩家所屬家別／方位（18 語系）**：`locales.js` 全 18 語系補齊 `seatSouth`/`seatWest`/`seatNorth`/`seatEast`/`seatYou`/`seatWithYou`；`app.js` `seatLabel()` 於單人對電腦與 P2P 對戰統一顯示方位＋自身標籤（例：「南家（你）」/`South (You)`、`西家（你）`/`West (You)`），貫穿牌桌座位、計分板、出牌紀錄、結算分數與攤牌明細；`index.html` 初始字面改為 `South (You)`。
+  3. **疊牌／層級防遮擋**：本作為出牌博弈非重疊接龍桌；順手為 `.pile-layer`、`.pile-count-badge` 與 `.card-btn svg.pcard-svg` 補上 `pointer-events: none`，確保點擊直達互動按鈕。
+  4. **消滅偽按鈕 ＋ 結算彈窗 × 關閉鍵**：評估面板右上角 `#evalStatusTag` 由 `<span>` 改為真正可點擊切換的 `<button>`（共用 `toggleEval()`、同步 `aria-pressed` 與 `#evalToggleBtn`，受限於房間輔助策略時正確 `disabled`）；`#roundResult` 結算彈窗新增低調 `#resultCloseBtn`（`×`）供玩家關閉檢視殘餘牌面，可再經 `#showResultBtn` 重開。
+  5. **E2E 驗證補齊**：`tools/test-e2e-edge.mjs` 新增桌機左側滿高頂對齊／右側欄寬度／無溢位／卡片放大、`南家（你）`／`South (You)`／`West (You)`／`Süd (Du)`、`#evalStatusTag` 雙向切換、`#resultCloseBtn` × 關閉與重開、德語桌機與阿拉伯語 RTL 0px 溢出檢查。
+- **驗收結果（全部 PASS）**：
+  - `node tools/offline.mjs` → 完成重建 `offline.html`
+  - `node --test tools/verify.mjs` → `17/17 PASS`
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\cheat` → `0 error(s), 0 warn(s)`
+  - `node tools/test-e2e-edge.mjs` → `PASS e2e-edge: desktop(1280x800 fullH=782px cardW=63px)=0px, seat=南家（你）, eval-pill-btn=OK, result-close=OK, mobile(390x844)=0px, 4-tabs-keep-sel=OK, reveal=OK, curtain=OK, 3P/Seq=OK, qr-svg=184x184, io=OK, p2p-sra=OK, de/ar-rtl=0px, offline-file=OK, errors=0`

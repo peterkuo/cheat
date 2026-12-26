@@ -122,23 +122,54 @@ try {
   await desk.client.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await wait(700);
 
-  const dInfo = await desk.client.eval(`({
-    lang: document.documentElement.lang,
-    version: document.getElementById('version')?.textContent,
-    overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
-    hasSide: getComputedStyle(document.querySelector('.pane-side')).display !== 'none',
-    mobileTabsHidden: getComputedStyle(document.querySelector('.mobile-tabs')).display === 'none',
-    handSvgCount: document.querySelectorAll('#playerHand svg.pcard-svg').length,
-    trackerCells: document.querySelectorAll('#deckMatrix .dm-cell').length,
-    claimCells: document.querySelectorAll('#claimCounterGrid .cc-cell').length,
-    undoText: document.getElementById('undoBtn')?.textContent,
-    fwdText: document.getElementById('redoBtn')?.textContent,
-    moreAppsHref: document.getElementById('moreAppsLink')?.getAttribute('href'),
-    feedbackHref: document.getElementById('feedbackLink')?.getAttribute('href')
-  })`);
+  const dInfo = await desk.client.eval(`(() => {
+    const tableR = document.querySelector('.pane-table').getBoundingClientRect();
+    const topR = document.querySelector('.topbar').getBoundingClientRect();
+    const sideR = document.querySelector('.pane-side').getBoundingClientRect();
+    const barEl = document.querySelector('.side-toolbar');
+    const cardEl = document.querySelector('#playerHand .card-btn');
+    const evalTag = document.getElementById('evalStatusTag');
+    return {
+      lang: document.documentElement.lang,
+      version: document.getElementById('version')?.textContent,
+      overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      hasSide: getComputedStyle(document.querySelector('.pane-side')).display !== 'none',
+      mobileTabsHidden: getComputedStyle(document.querySelector('.mobile-tabs')).display === 'none',
+      tableTop: Math.round(tableR.top),
+      topbarTop: Math.round(topR.top),
+      tableHeight: Math.round(tableR.height),
+      topbarLeft: Math.round(topR.left),
+      tableRight: Math.round(tableR.right),
+      topbarWidth: Math.round(topR.width),
+      sideLeft: Math.round(sideR.left),
+      sideToolbarOverflow: barEl.scrollWidth - barEl.clientWidth,
+      topbarOverflow: document.querySelector('.topbar').scrollWidth - document.querySelector('.topbar').clientWidth,
+      cardW: cardEl ? Math.round(cardEl.getBoundingClientRect().width) : 0,
+      seat0Name: document.getElementById('seat0Name')?.textContent,
+      sb0Name: document.querySelector('#scoreboardGrid .sb-name')?.textContent,
+      evalTagName: evalTag ? evalTag.tagName : '',
+      handSvgCount: document.querySelectorAll('#playerHand svg.pcard-svg').length,
+      trackerCells: document.querySelectorAll('#deckMatrix .dm-cell').length,
+      claimCells: document.querySelectorAll('#claimCounterGrid .cc-cell').length,
+      undoText: document.getElementById('undoBtn')?.textContent,
+      fwdText: document.getElementById('redoBtn')?.textContent,
+      moreAppsHref: document.getElementById('moreAppsLink')?.getAttribute('href'),
+      feedbackHref: document.getElementById('feedbackLink')?.getAttribute('href')
+    };
+  })()`);
   assert.equal(dInfo.lang, 'zh-TW');
   assert.match(dInfo.version, /^v\d{3,} by TaiOne$/);
   assert.equal(dInfo.overflow, false, 'Desktop horizontal overflow!');
+  assert.ok(Math.abs(dInfo.tableTop - dInfo.topbarTop) <= 2, `Desktop left table top (${dInfo.tableTop}) must align with right topbar top (${dInfo.topbarTop})`);
+  assert.ok(dInfo.tableHeight >= 740, `Desktop left table must span full height (got ${dInfo.tableHeight}px)`);
+  assert.ok(dInfo.topbarLeft >= dInfo.tableRight - 2, `Topbar must live in right sidebar (topbarLeft=${dInfo.topbarLeft}, tableRight=${dInfo.tableRight})`);
+  assert.ok(dInfo.topbarWidth >= 306 && dInfo.topbarWidth <= 346, `Right topbar width must be 308-344px (got ${dInfo.topbarWidth}px)`);
+  assert.ok(dInfo.sideToolbarOverflow <= 1, `Desktop side-toolbar overflow: ${dInfo.sideToolbarOverflow}px`);
+  assert.ok(dInfo.topbarOverflow <= 1, `Desktop topbar overflow: ${dInfo.topbarOverflow}px`);
+  assert.ok(dInfo.cardW >= 58, `Desktop card width should scale up (got ${dInfo.cardW}px)`);
+  assert.equal(dInfo.seat0Name, '南家（你）', 'Player seat must show compass + (你)');
+  assert.equal(dInfo.sb0Name, '南家（你）', 'Scoreboard must show compass + (你)');
+  assert.equal(dInfo.evalTagName, 'BUTTON', '#evalStatusTag must be a real <button>');
   assert.equal(dInfo.hasSide, true);
   assert.equal(dInfo.mobileTabsHidden, true);
   assert.equal(dInfo.handSvgCount, 13);
@@ -150,18 +181,70 @@ try {
   assert.equal(dInfo.moreAppsHref, 'https://peterkuo.github.io/webApps/');
   assert.match(dInfo.feedbackHref, /https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?app=cheat.*lang=zh-TW/);
 
-  // Load puzzle 1 (>4 Aces), check guaranteed alert badge + Eval + click Call Bluff! -> reveal strip visible!
+  // Load puzzle 1 (>4 Aces), check guaranteed alert badge + clickable Eval pill toggle + Call Bluff! -> reveal strip visible!
   await desk.client.eval(`window.CheatApp.loadPuzzle('p1-math-over-4')`);
   await wait(180);
   assert.equal(await desk.client.eval(`document.getElementById('claimAlert').hidden`), false);
-  await desk.client.eval(`document.getElementById('sideTabEval').click(); document.getElementById('evalToggleBtn').click()`);
-  await wait(180);
+  await desk.client.eval(`document.getElementById('sideTabEval').click()`);
+  await wait(80);
+  assert.equal(await desk.client.eval(`document.getElementById('evalStatusTag').getAttribute('aria-pressed')`), 'false');
+  // Toggle ON directly via #evalStatusTag pill button!
+  await desk.client.eval(`document.getElementById('evalStatusTag').click()`);
+  await wait(160);
+  assert.equal(await desk.client.eval(`document.getElementById('evalStatusTag').getAttribute('aria-pressed')`), 'true');
+  assert.equal(await desk.client.eval(`document.getElementById('evalToggleBtn').getAttribute('aria-pressed')`), 'true');
   assert.match(await desk.client.eval(`document.getElementById('evalBody').textContent`), /100%|數學必謊/);
+  // Toggle OFF and back ON via #evalStatusTag to prove true bidirectional toggle
+  await desk.client.eval(`document.getElementById('evalStatusTag').click()`);
+  await wait(80);
+  assert.equal(await desk.client.eval(`document.getElementById('evalStatusTag').getAttribute('aria-pressed')`), 'false');
+  await desk.client.eval(`document.getElementById('evalStatusTag').click()`);
+  await wait(100);
+  assert.equal(await desk.client.eval(`document.getElementById('evalStatusTag').getAttribute('aria-pressed')`), 'true');
   await desk.client.eval(`document.getElementById('callBluffBtn').click()`);
   await wait(250);
   assert.equal(await desk.client.eval(`document.getElementById('revealStrip').hidden`), false, 'Bluff reveal strip must show!');
   const challengeLogTxt = await desk.client.eval(`document.getElementById('moveLog').textContent`);
   assert.match(challengeLogTxt, /\[[^\]]+\]/, 'Challenge moveLog must include revealed cards!');
+  assert.match(challengeLogTxt, /南家（你）/, 'Move log must identify player seat with compass + (你)');
+
+  // Test round result modal × close button via authentic #ioDialog import of a finished 1-move game
+  await desk.client.eval(`(() => {
+    const C = window.CheatCore;
+    const all = Array.from({ length: 52 }, (_, i) => i);
+    const hands = [[all[0]], all.slice(1, 18), all.slice(18, 35), all.slice(35, 52)];
+    let st = C.createGame({
+      rules: Object.assign({}, C.RULES_PRESETS.taiwan, { lastCardChallenge: false }),
+      seed: 1, dealer: 0, firstTurn: 0, initialHands: hands
+    });
+    st = C.applyAction(st, { type: 'play', seat: 0, claimedRank: 0, cards: [all[0]] });
+    const rec = C.encodeRecord(st);
+    document.getElementById('ioBtn').click();
+    document.getElementById('ioTextarea').value = rec;
+    document.getElementById('ioImportBtn').click();
+  })()`);
+  await wait(250);
+  const resCloseInfo = await desk.client.eval(`(() => {
+    const ov = document.getElementById('roundResult');
+    const closeBtn = document.getElementById('resultCloseBtn');
+    const resTxt = document.getElementById('resultScores').textContent;
+    const sdTxt = document.getElementById('showdownDetails').textContent;
+    const shownBefore = !ov.hidden;
+    const hasClose = !!closeBtn && closeBtn.getBoundingClientRect().width >= 30;
+    closeBtn.click();
+    const hiddenAfter = ov.hidden;
+    const reopenVisible = !document.getElementById('showResultBtn').hidden;
+    document.getElementById('showResultBtn').click();
+    const shownAgain = !ov.hidden;
+    return { shownBefore, hasClose, hiddenAfter, reopenVisible, shownAgain, resTxt, sdTxt };
+  })()`);
+  assert.equal(resCloseInfo.shownBefore, true, 'Round result modal must appear when round ends');
+  assert.equal(resCloseInfo.hasClose, true, 'Round result modal must have visible × close button');
+  assert.equal(resCloseInfo.hiddenAfter, true, 'Clicking × must dismiss round result modal');
+  assert.equal(resCloseInfo.reopenVisible, true, 'Result reopen button must appear after dismissing modal');
+  assert.equal(resCloseInfo.shownAgain, true, 'Clicking Result reopen button must show modal again');
+  assert.match(resCloseInfo.resTxt, /南家（你）/, 'Result scores must show compass + (你)');
+  assert.match(resCloseInfo.sdTxt, /南家（你）/, 'Showdown details must show compass + (你)');
 
   // Switch to 3-player preset & verify seat3 hidden + 17/18 cards
   await desk.client.eval(`window.CheatApp.setRulesPreset('three')`);
@@ -289,6 +372,8 @@ try {
   assert.equal(gs.room, 'CH77');
   assert.equal(hs.cryptoVerified, true, 'Host SRA proof must verify');
   assert.equal(gs.handCount, 13, 'Guest must receive 13 private cards');
+  assert.equal(await host.client.eval(`document.getElementById('seat0Name').textContent`), 'South (You)', 'P2P host must show South (You)');
+  assert.equal(await guest.client.eval(`document.getElementById('seat0Name').textContent`), 'West (You)', 'P2P guest must show West (You)');
 
   // Verify Top 1: Host plays 1 card, then Guest clicks Call Bluff! without crashing & syncs!
   await host.client.eval(`document.querySelector('#playerHand .card-btn').click(); document.getElementById('playBtn').click()`);
@@ -306,7 +391,14 @@ try {
   assert.equal(afterCall.pileCount, 0, 'Pile must clear after challenge resolves');
   assert.match(afterCall.logText, /\[[^\]]+\]/, 'Guest challenge log must show revealed cards');
 
-  // ---- 4. Extreme locales (de & ar RTL) layout check ----
+  // ---- 4. Extreme locales (de desktop + ar RTL mobile) layout check ----
+  const deTab = await openTab(url + '?lang=de');
+  watchErrors(deTab.client, 'de-desktop');
+  await deTab.client.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  await wait(400);
+  assert.ok((await deTab.client.eval(`document.documentElement.scrollWidth - window.innerWidth`)) <= 0, 'German desktop overflow!');
+  assert.equal(await deTab.client.eval(`document.getElementById('seat0Name').textContent`), 'Süd (Du)');
+
   const rtlTab = await openTab(url + '?lang=ar');
   watchErrors(rtlTab.client, 'ar');
   await rtlTab.client.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
@@ -321,7 +413,7 @@ try {
   assert.equal(await off.client.eval(`document.querySelectorAll('#deckMatrix .dm-cell').length`), 52);
 
   assert.equal(errors.length, 0, 'Browser errors:\n' + errors.join('\n'));
-  console.log(`PASS e2e-edge: desktop(1280x800)=0px, mobile(390x844)=${mOverflow0}px, 4-tabs-keep-sel=OK, reveal=OK, curtain=OK, 3P/Seq=OK, qr-svg=${qrCheck.w}x${qrCheck.h}, io=OK, p2p-sra=OK, ar-rtl=0px, offline-file=OK, errors=0`);
+  console.log(`PASS e2e-edge: desktop(1280x800 fullH=${dInfo.tableHeight}px cardW=${dInfo.cardW}px)=0px, seat=南家（你）, eval-pill-btn=OK, result-close=OK, mobile(390x844)=${mOverflow0}px, 4-tabs-keep-sel=OK, reveal=OK, curtain=OK, 3P/Seq=OK, qr-svg=${qrCheck.w}x${qrCheck.h}, io=OK, p2p-sra=OK, de/ar-rtl=0px, offline-file=OK, errors=0`);
 } catch (err) {
   console.error('FAIL e2e-edge:', err);
   process.exitCode = 1;
