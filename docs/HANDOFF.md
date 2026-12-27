@@ -125,3 +125,6 @@ node tools/publish-app.mjs cheat --sync --queue
   - `node --test tools/verify.mjs` → `17/17 PASS`
   - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\cheat` → `0 error(s), 0 warn(s)`
   - `node tools/test-e2e-edge.mjs` → `PASS e2e-edge: desktop(1280x800 fullH=782px cardW=63px)=0px, seat=南家（你）, eval-pill-btn=OK, result-close=OK, mobile(390x844)=0px, 4-tabs-keep-sel=OK, reveal=OK, curtain=OK, 3P/Seq=OK, qr-svg=184x184, io=OK, p2p-sra=OK, de/ar-rtl=0px, offline-file=OK, errors=0`
+
+## Wave 2 撲克家族對齊紀錄（2026-12-27，`v004`）
+- **對齊項目**：`R163` 綠絨桌校準護眼配色（6 色票＋自訂調色盤＋深色記牌器／花色／宣告統計／紀錄／輸入框／評估 token 化、持久化、18 語系）、`☰ 模式`「連線大廳」標題與去工程腔文案、`#language` 移入 `？`（R100）、`#helpDialog` 移至首個 `<dialog>`（R168）、桌機可拖拉側欄 `#paneResizer` 與 `@container sidepane` 元件同步放大、`.board-wrap` 改 `flex: 1 1 auto`（清零 `css-flex-zero-basis-board`）、`R105`/`R154`（`[hidden]` 限 `@media screen`、`#appToast` 預設 `display:none` 錨定頂部安全區）與 `t()` 安全 fallback（R095）。

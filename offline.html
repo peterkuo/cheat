@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-felt="pine">
+<html lang="en" dir="ltr" data-felt="pine" data-shell="warm" data-theme-tone="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,17 +8,18 @@
   <meta name="description" content="Cheat Bluff Poker (Bluff / I Doubt It / 吹牛) — 3–4 player psychological bluffing card game with Free Declare &amp; Sequential A→K modes, Lv.1–6 Bayesian AI, 4×13 tracker, live evaluation, Mental Poker SRA P2P, and offline HTML.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Cheat Bluff Poker">
-  <meta property="og:description" content="Classic 3–4 player Cheat (Bluff / I Doubt It) with Free Declare &amp; Sequential modes, Bayesian bluff probability, 10 puzzles, and zero-trust Mental Poker P2P.">
+  <meta property="og:description" content="Classic 3–4 player Cheat (Bluff / I Doubt It) with Free Declare &amp; Sequential modes, Bayesian bluff probability, 10 puzzles, and Mental Poker SRA P2P.">
   <title>Cheat Bluff Poker</title>
   <meta name="robots" content="noindex">
   <style>
 /* Cheat Bluff Poker (吹牛) — Muji Minimalist Dual-Pane Desktop / 4-Tab Full-Viewport Mobile */
 :root {
+  color-scheme: light;
   --bg: #f4f1e8;
   --surface: #fbf9f4;
   --surface-2: #ede8dc;
   --ink: #2c2a26;
-  --muted: #666158;
+  --muted: #5c554b;
   --accent: #38574a;
   --accent-ink: #fbf9f4;
   --gold: #c99733;
@@ -26,6 +27,30 @@
   --danger-dark: #8e231b;
   --warn: #b56c18;
   --line: #d6cfc0;
+  --suit-red: #b83227;
+  --suit-black: var(--ink);
+  --suit-diamond: #1e62a8;
+  --suit-club: #1f7a4c;
+  --pos-ink: #1f6b43;
+  --pill-on-bg: #d8ebe0;
+  --pill-on-ink: #1f4d35;
+  --pill-on-line: #9ec8ae;
+  --known-bg: #f8dfa3;
+  --known-ink: #543707;
+  --known-line: #c28f27;
+  --gone-bg: #ded8cc;
+  --gone-ink: #706a61;
+  --cc-active-bg: #edf5f0;
+  --over-bg: #fde9e7;
+  --chal-bg: #fdeee9;
+  --chal-ink: #6e1c15;
+  --honest-bg: #e8f5ed;
+  --honest-ink: #1a5436;
+  --quad-bg: #fff4da;
+  --quad-ink: #614006;
+  --eval-best-bg: #eaf4ee;
+  --toast-bg: rgba(32, 30, 26, 0.94);
+  --toast-ink: #fbf9f4;
   --radius: 12px;
   --tap-min: 44px;
   --top-gap: 10px;
@@ -35,6 +60,47 @@
   --felt-muted: #c9d9d0;
   --felt-chip: rgba(20, 36, 30, 0.58);
   --felt-border: rgba(246, 243, 235, 0.16);
+}
+
+/* R163 Poker green-felt calibrated eye-care shell themes */
+html[data-shell="parchment"] {
+  --bg: #ded8ca; --surface: #e7e1d4; --surface-2: #cfc7b6; --line: #b0a591;
+  --ink: #1a1814; --muted: #464036; --accent: #284a3b; --accent-ink: #f7f4ec;
+  --danger: #a8261c; --suit-red: #a8261c;
+}
+html[data-shell="moss"] {
+  --bg: #d1ddd5; --surface: #dce6df; --surface-2: #bfcfc4; --line: #96ad9e;
+  --ink: #141f18; --muted: #364a3e; --accent: #214836; --accent-ink: #f4faf6;
+  --danger: #a8261c; --suit-red: #a8261c;
+}
+html[data-shell="stone"] {
+  --bg: #d7dcd9; --surface: #e2e6e4; --surface-2: #c5ccc8; --line: #9ca6a0;
+  --ink: #161c19; --muted: #3f4944; --accent: #254a3c; --accent-ink: #f5f9f7;
+  --danger: #a8261c; --suit-red: #a8261c;
+}
+html[data-theme-tone="dark"] {
+  color-scheme: dark;
+  --suit-red: #ff8c82; --suit-black: var(--ink);
+  --suit-diamond: #79b8ff; --suit-club: #74d69c;
+  --pos-ink: #7fdca8;
+  --pill-on-bg: #244538; --pill-on-ink: #dff4e8; --pill-on-line: #5da382;
+  --known-bg: #54421a; --known-ink: #ffe5a3; --known-line: #c99733;
+  --gone-bg: #2c3531; --gone-ink: #9aa8a0;
+  --cc-active-bg: #244538; --over-bg: #452624;
+  --chal-bg: #452624; --chal-ink: #ffb3ac;
+  --honest-bg: #214033; --honest-ink: #b9efd0;
+  --quad-bg: #4a3a18; --quad-ink: #ffe09e;
+  --eval-best-bg: #274437;
+  --toast-bg: #edf4f0; --toast-ink: #17211d;
+  --accent-ink: #102019;
+}
+html[data-shell="pineDark"] {
+  --bg: #17211d; --surface: #202d28; --surface-2: #2b3c35; --line: #425950;
+  --ink: #edf4f0; --muted: #b3c5bc; --accent: #83d4ad; --danger: #ff8a80;
+}
+html[data-shell="walnut"] {
+  --bg: #1e1b18; --surface: #282420; --surface-2: #37322c; --line: #524b42;
+  --ink: #f3ede3; --muted: #c3b9a9; --accent: #85d1a9; --danger: #ff8a80;
 }
 
 html[data-felt="linen"] {
@@ -77,7 +143,7 @@ html, body {
 button, select, input, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #update[hidden] { display: none; }
-[hidden] { display: none !important; }
+@media screen { [hidden] { display: none !important; } }
 
 .app-shell {
   display: flex;
@@ -173,7 +239,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
 
 /* Center Stage: Claim Badge + Stacked Discard Pile + Reveal Flip */
 .board-wrap {
-  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 8px; padding: 2px 0;
 }
 .turn-banner-row {
@@ -250,13 +316,13 @@ html[data-felt="linen"] .claim-stage { background: rgba(44, 42, 38, 0.06); }
 .reveal-strip.honest { border-color: #2f7a53; }
 .reveal-headline { font-size: 0.92rem; font-weight: 800; text-align: center; }
 .reveal-strip.caught .reveal-headline { color: var(--danger); }
-.reveal-strip.honest .reveal-headline { color: #1f6b43; }
+.reveal-strip.honest .reveal-headline { color: var(--pos-ink); }
 .reveal-cards { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
 .rev-card-item { display: flex; flex-direction: column; align-items: center; gap: 2px; animation: flipReveal 280ms ease; }
 .rev-card-item svg.pcard-svg { width: 52px; height: 74px; display: block; }
 .rev-tag { font-size: 0.68rem; font-weight: 800; padding: 1px 6px; border-radius: 999px; }
-.rev-tag.ok { background: #e3f4ea; color: #1f6b43; }
-.rev-tag.lie { background: #fde9e7; color: var(--danger); }
+.rev-tag.ok { background: var(--honest-bg); color: var(--honest-ink); }
+.rev-tag.lie { background: var(--over-bg); color: var(--danger); }
 .reveal-sub { font-size: 0.78rem; color: var(--muted); text-align: center; }
 
 @keyframes flipReveal {
@@ -358,8 +424,9 @@ html[data-felt="linen"] .rank-picker-bar { background: rgba(44, 42, 38, 0.08); }
 }
 .mini-btn:hover { background: var(--surface-2); }
 
+.pane-resizer { display: none; }
 /* Right Pane (Desktop) */
-.pane-side { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+.pane-side { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: hidden; container-type: inline-size; container-name: sidepane; }
 .side-toolbar {
   display: grid;
   grid-template-columns: minmax(0, 1.78fr) minmax(0, 0.9fr) minmax(0, 0.88fr) minmax(0, 0.92fr);
@@ -400,7 +467,7 @@ html[data-felt="linen"] .rank-picker-bar { background: rgba(44, 42, 38, 0.08); }
 }
 .eval-status-btn:hover:not(:disabled) { background: var(--surface); border-color: var(--accent); color: var(--ink); }
 .eval-status-btn[aria-pressed="true"],
-.status-pill.on { background: #d8ebe0; color: #1f4d35; border-color: #9ec8ae; }
+.status-pill.on { background: var(--pill-on-bg); color: var(--pill-on-ink); border-color: var(--pill-on-line); }
 .eval-status-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .over-badge {
   font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 999px;
@@ -414,7 +481,7 @@ html[data-felt="linen"] .rank-picker-bar { background: rgba(44, 42, 38, 0.08); }
 }
 .sb-cell .sb-name { font-size: 0.66rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sb-cell .sb-val { font-size: 0.92rem; font-weight: 800; }
-.sb-cell .sb-val.pos { color: #1f6b43; }
+.sb-cell .sb-val.pos { color: var(--pos-ink); }
 .sb-cell .sb-val.neg { color: var(--danger); }
 .score-scope-note { font-size: 0.68rem; color: var(--muted); text-align: right; }
 
@@ -439,21 +506,21 @@ html[data-felt="linen"] .rank-picker-bar { background: rgba(44, 42, 38, 0.08); }
 .lg-item { display: inline-flex; align-items: center; gap: 4px; }
 .lg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--line); }
 .lg-dot.mine { background: var(--accent); border-color: var(--accent); }
-.lg-dot.known { background: #e8b85b; border-color: #a87416; }
-.lg-dot.gone { background: #d6d0c4; border-color: #b7afa1; }
-.lg-dot.unknown { background: #fff; }
+.lg-dot.known { background: var(--known-bg); border-color: var(--known-line); }
+.lg-dot.gone { background: var(--gone-bg); border-color: var(--line); }
+.lg-dot.unknown { background: var(--surface); }
 
 .deck-matrix { display: flex; flex-direction: column; gap: 3px; }
 .dm-row { display: grid; grid-template-columns: 20px repeat(13, minmax(0, 1fr)); gap: 2px; align-items: center; }
 .dm-suit { font-size: 0.84rem; font-weight: 800; text-align: center; }
 .dm-cell {
-  height: 24px; border-radius: 4px; border: 1px solid var(--line); background: #fff; color: var(--ink);
+  height: 24px; border-radius: 4px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
   font-size: 0.63rem; font-weight: 700; display: flex; align-items: center; justify-content: center;
   line-height: 1; font-variant-numeric: tabular-nums;
 }
 .dm-cell.mine { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.dm-cell.known { background: #f8dfa3; color: #543707; border-color: #c28f27; font-weight: 900; }
-.dm-cell.gone { background: #ded8cc; color: #7b756b; text-decoration: line-through; }
+.dm-cell.known { background: var(--known-bg); color: var(--known-ink); border-color: var(--known-line); font-weight: 900; }
+.dm-cell.gone { background: var(--gone-bg); color: var(--gone-ink); text-decoration: line-through; }
 .dm-cell.hidden-mask { background: var(--surface-2); color: transparent; }
 
 .tracker-subhead { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
@@ -464,24 +531,24 @@ html[data-felt="linen"] .rank-picker-bar { background: rgba(44, 42, 38, 0.08); }
 }
 .cc-cell .cc-r { font-size: 0.62rem; color: var(--muted); font-weight: 700; }
 .cc-cell .cc-v { font-size: 0.72rem; font-weight: 800; }
-.cc-cell.active { border-color: var(--accent); background: #edf5f0; }
-.cc-cell.over { border-color: var(--danger); background: #fde9e7; color: var(--danger); }
+.cc-cell.active { border-color: var(--accent); background: var(--cc-active-bg); }
+.cc-cell.over { border-color: var(--danger); background: var(--over-bg); color: var(--danger); }
 .cc-cell.over .cc-r { color: var(--danger); }
 
 /* Move Record */
 .move-log { margin: 0; padding: 0 0 0 22px; display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; }
 .move-log li { padding: 2px 4px; border-radius: 5px; }
-.move-log li.ev-challenge { background: #fdeee9; color: #6e1c15; font-weight: 700; }
-.move-log li.ev-honest { background: #e8f5ed; color: #1a5436; font-weight: 700; }
+.move-log li.ev-challenge { background: var(--chal-bg); color: var(--chal-ink); font-weight: 700; }
+.move-log li.ev-honest { background: var(--honest-bg); color: var(--honest-ink); font-weight: 700; }
 .move-log li.ev-burn { background: var(--surface-2); color: var(--muted); }
-.move-log li.ev-quad { background: #fff4da; color: #614006; }
+.move-log li.ev-quad { background: var(--quad-bg); color: var(--quad-ink); }
 
 /* Evaluation Panel */
 .eval-body { display: flex; flex-direction: column; gap: 8px; font-size: 0.8rem; }
 .eval-empty { margin: 0; color: var(--muted); }
 .eval-prob-box { padding: 8px; border-radius: 10px; background: var(--surface-2); display: flex; flex-direction: column; gap: 4px; }
 .eval-prob-row { display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-variant-numeric: tabular-nums; }
-.eval-prob-bar { height: 8px; border-radius: 999px; background: #dad3c5; overflow: hidden; }
+.eval-prob-bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
 .eval-prob-fill { height: 100%; background: var(--accent); transition: width 160ms ease; }
 .eval-prob-fill.high { background: var(--danger); }
 .eval-prob-fill.mid { background: var(--warn); }
@@ -492,7 +559,7 @@ html[data-felt="linen"] .rank-picker-bar { background: rgba(44, 42, 38, 0.08); }
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 5px 8px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line);
 }
-.eval-rank-item.best { border-color: var(--accent); background: #eaf4ee; }
+.eval-rank-item.best { border-color: var(--accent); background: var(--eval-best-bg); }
 .eval-ev { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* Round Result Overlay */
@@ -522,7 +589,7 @@ html[dir="rtl"] .result-close-btn {
 }
 .result-title { margin: 0; padding: 0 36px; font-size: 1.25rem; text-align: center; }
 .result-sub { margin: 0; font-size: 0.85rem; color: var(--muted); text-align: center; }
-.result-crypto { font-size: 0.78rem; padding: 5px 10px; border-radius: 8px; background: #e8f5ed; color: #1b5e3a; text-align: center; font-weight: 700; }
+.result-crypto { font-size: 0.78rem; padding: 5px 10px; border-radius: 8px; background: var(--honest-bg); color: var(--honest-ink); text-align: center; font-weight: 700; }
 .result-scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 6px; }
 .res-score-box { background: var(--surface-2); border-radius: 8px; padding: 6px; text-align: center; font-variant-numeric: tabular-nums; }
 .showdown-hands { display: flex; flex-direction: column; gap: 4px; font-size: 0.76rem; }
@@ -575,16 +642,17 @@ html[dir="rtl"] .result-close-btn {
 .switch-row { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; cursor: pointer; }
 .hint-note { margin: 0; font-size: 0.78rem; color: var(--muted); }
 .p2p-box { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
+.p2p-lobby-title { margin: 0; font-size: 0.86rem; font-weight: 700; color: var(--accent); }
 .p2p-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .text-input {
   height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px;
-  background: #fff; font-size: 0.88rem; min-width: 0;
+  background: var(--surface); color: var(--ink); font-size: 0.88rem; min-width: 0;
 }
-.room-input { width: 84px; text-transform: uppercase; text-align: center; font-weight: 800; letter-spacing: 0.1em; }
+.room-input { width: 88px; flex-shrink: 0; max-width: 100%; text-transform: uppercase; text-align: center; font-weight: 800; letter-spacing: 0.1em; }
 .p2p-room-info { font-size: 0.8rem; padding: 6px 8px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); }
 .p2p-leave-row { display: flex; gap: 6px; }
 
-.io-textarea { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px; font-family: ui-monospace, Consolas, monospace; font-size: 0.76rem; resize: vertical; background: #fff; }
+.io-textarea { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px; font-family: ui-monospace, Consolas, monospace; font-size: 0.76rem; resize: vertical; background: var(--bg); color: var(--ink); }
 .io-status { font-size: 0.8rem; font-weight: 600; color: var(--accent); min-height: 1.2em; }
 
 .puzzle-list { display: flex; flex-direction: column; gap: 8px; }
@@ -600,6 +668,39 @@ html[dir="rtl"] .result-close-btn {
 .qr-box { min-width: 180px; min-height: 180px; display: flex; align-items: center; justify-content: center; background: #fff; padding: 8px; border-radius: 12px; border: 1px solid var(--line); }
 .share-url { width: 100%; font-size: 0.78rem; }
 
+.help-pref { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.help-pref h3 { margin: 0 0 6px; font-size: 0.88rem; }
+.shell-theme-group { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.shell-theme-label { font-size: 0.82rem; font-weight: 600; color: var(--ink); }
+.shell-swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.shell-swatch {
+  position: relative; width: 44px; height: 44px; padding: 5px;
+  border: none; border-radius: 999px; background: transparent; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.shell-swatch::before {
+  content: ""; width: 30px; height: 30px; border-radius: 999px;
+  background: var(--sw); border: 2px solid var(--line); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+.shell-swatch.active::before,
+.shell-swatch[aria-checked="true"]::before {
+  border-color: var(--sw-ring, var(--accent));
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--sw-ring, var(--accent));
+}
+.shell-swatch-custom {
+  position: relative; width: 44px; height: 44px; padding: 5px; border-radius: 999px;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.shell-swatch-custom input[type="color"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.shell-custom-dot {
+  width: 30px; height: 30px; border-radius: 999px; border: 2px solid var(--line);
+  background: conic-gradient(#e67e73, #e6be6c, #74c493, #6ca8d9, #a68ad4, #e67e73);
+}
+.shell-swatch-custom.active .shell-custom-dot {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+}
+.shell-swatch-custom:focus-within .shell-custom-dot { outline: 2px solid var(--accent); outline-offset: 2px; }
 .help-body .help-sections { display: flex; flex-direction: column; gap: 10px; }
 .help-body p { margin: 0; font-size: 0.86rem; line-height: 1.55; }
 .install-block { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
@@ -615,25 +716,41 @@ html[dir="rtl"] .result-close-btn {
 
 /* Non-shifting Top-Layer Manual Popover Toast */
 .app-toast {
-  position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
+  display: none;
+  position: fixed; top: max(14px, env(safe-area-inset-top, 0px)); bottom: auto; left: 50%; transform: translateX(-50%);
   margin: 0; padding: 8px 14px; border-radius: 999px; border: 0;
-  background: rgba(32, 30, 26, 0.92); color: #fbf9f4; font-size: 0.84rem; font-weight: 600;
+  background: var(--toast-bg); color: var(--toast-ink); font-size: 0.84rem; font-weight: 600;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25); pointer-events: none; max-width: 90vw; text-align: center;
 }
+.app-toast:popover-open,
+.app-toast.show { display: block; }
 
-/* Desktop >= 960px: Left 100% full-height felt table, topbar tucked cleanly at top of right sidebar */
+/* Desktop >= 960px: Left 100% full-height felt table, resizable right sidebar with container scaling */
 @media (min-width: 960px) {
   .app-shell {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(308px, 344px);
+    grid-template-columns: minmax(0, 1fr) 8px var(--side-w, 336px);
     grid-template-rows: auto minmax(0, 1fr);
-    column-gap: 8px;
+    column-gap: 0;
     padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) 8px 8px;
   }
   .workspace { display: contents; }
   .pane-table { grid-column: 1; grid-row: 1 / 3; min-height: 0; }
+  .pane-resizer {
+    grid-column: 2; grid-row: 1 / 3;
+    display: flex; align-items: center; justify-content: center;
+    cursor: col-resize; touch-action: none; user-select: none;
+    position: relative; z-index: 5;
+  }
+  .pane-resizer::after {
+    content: ""; width: 2px; height: 48px; border-radius: 999px;
+    background: var(--line); transition: background 0.15s, height 0.15s;
+  }
+  .pane-resizer:hover::after,
+  .pane-resizer:focus-visible::after,
+  .pane-resizer.dragging::after { background: var(--accent); height: 76px; }
   .topbar {
-    grid-column: 2;
+    grid-column: 3;
     grid-row: 1;
     flex-direction: column;
     align-items: stretch;
@@ -650,13 +767,25 @@ html[dir="rtl"] .result-close-btn {
     justify-content: space-between;
   }
   .ctrl-select { height: 38px; }
-  .level-select { min-width: 64px; padding: 0 6px; }
-  .lang-select { flex: 1 1 auto; min-width: 0; }
+  .level-select { flex: 1 1 auto; min-width: 64px; padding: 0 6px; }
   .icon-btn { width: 38px; height: 38px; min-width: 38px; }
   .pane-side {
-    grid-column: 2;
+    grid-column: 3;
     grid-row: 2;
     padding-top: 8px;
+  }
+  @container sidepane (min-width: 390px) {
+    .dm-cell { height: 30px; font-size: 0.75rem; }
+    .dm-row { grid-template-columns: 24px repeat(13, minmax(0, 1fr)); gap: 3px; }
+    .sb-cell .sb-val { font-size: 1.08rem; }
+    .move-log, .eval-body { font-size: 0.87rem; }
+    .tool-btn { min-height: 40px; font-size: 0.81rem; }
+  }
+  @container sidepane (min-width: 490px) {
+    .dm-cell { height: 36px; font-size: 0.84rem; }
+    .sb-cell .sb-val { font-size: 1.24rem; }
+    .move-log, .eval-body { font-size: 0.94rem; }
+    .tool-btn { min-height: 42px; font-size: 0.86rem; }
   }
   .table-felt { padding: 12px 16px 14px; }
   .claim-stage { max-width: 660px; gap: 22px; padding: 14px 18px; }
@@ -776,11 +905,10 @@ html[dir="rtl"] .result-close-btn {
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Cheat Bluff Poker</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v003 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v004 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
-        <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
         <button id="shareBtn" type="button" class="icon-btn" aria-label="Share" aria-haspopup="dialog" title="Share">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 5l5 5-5 5"/>
@@ -923,6 +1051,9 @@ html[dir="rtl"] .result-close-btn {
         </div>
       </section>
 
+      <!-- Desktop Resizable Divider (hidden on mobile <= 959px) -->
+      <div id="paneResizer" class="pane-resizer" role="separator" aria-orientation="vertical" aria-valuemin="300" aria-valuemax="640" aria-valuenow="336" tabindex="0" aria-label="Resize side panel" title="Drag to resize · Double-click to reset"></div>
+
       <!-- Right Column: Controls, Scoreboard, Side Tabs (Tracker / Record / Eval) -->
       <aside id="paneSide" class="pane-side" data-side-tab="tracker">
         <div class="side-toolbar">
@@ -1020,6 +1151,87 @@ html[dir="rtl"] .result-close-btn {
     </div>
   </div>
 
+  <!-- Help Dialog (?) — first <dialog> for R168 -->
+  <dialog id="helpDialog" class="modal-dialog wide" aria-labelledby="guide">
+    <div class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="button" class="icon-btn dialog-close" data-close="helpDialog" aria-label="Close">×</button>
+    </div>
+    <div class="dialog-scroll help-body">
+      <section class="help-pref">
+        <h3 data-text="appearance">Appearance</h3>
+        <div class="rules-grid">
+          <label class="field-check"><span aria-hidden="true">🌐</span>
+            <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
+          </label>
+          <label class="field-check"><span data-text="feltTheme">Table felt</span>
+            <select id="helpFeltSelect" class="ctrl-select">
+              <option value="pine" data-text="feltPine">Pine Green</option>
+              <option value="linen" data-text="feltLinen">Warm Linen</option>
+              <option value="navy" data-text="feltNavy">Deep Navy</option>
+              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
+            </select>
+          </label>
+          <label class="switch-row"><input id="helpFourColor" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
+        </div>
+        <div class="shell-theme-group">
+          <span class="shell-theme-label" data-text="shellTheme">Background &amp; panel eye-care tint</span>
+          <div class="shell-swatches" id="helpShellSwatches" role="radiogroup" aria-label="Background & panel eye-care tint">
+            <button type="button" class="shell-swatch active" data-swatch="warm" role="radio" aria-checked="true" aria-label="Warm Cream" title="Warm Cream" style="--sw:#f4f1e8;--sw-ring:#38574a"></button>
+            <button type="button" class="shell-swatch" data-swatch="parchment" role="radio" aria-checked="false" aria-label="Soft Parchment" title="Soft Parchment" style="--sw:#ded8ca;--sw-ring:#284a3b"></button>
+            <button type="button" class="shell-swatch" data-swatch="moss" role="radio" aria-checked="false" aria-label="Forest Mist" title="Forest Mist" style="--sw:#d1ddd5;--sw-ring:#214836"></button>
+            <button type="button" class="shell-swatch" data-swatch="stone" role="radio" aria-checked="false" aria-label="Stone Gray" title="Stone Gray" style="--sw:#d7dcd9;--sw-ring:#254a3c"></button>
+            <button type="button" class="shell-swatch" data-swatch="pineDark" role="radio" aria-checked="false" aria-label="Pine Ink" title="Pine Ink" style="--sw:#17211d;--sw-ring:#83d4ad"></button>
+            <button type="button" class="shell-swatch" data-swatch="walnut" role="radio" aria-checked="false" aria-label="Walnut Dark" title="Walnut Dark" style="--sw:#1e1b18;--sw-ring:#85d1a9"></button>
+            <label class="shell-swatch-custom" for="helpShellColor" title="Custom color">
+              <input id="helpShellColor" type="color" value="#e6dfd3" aria-label="Custom background color">
+              <span class="shell-custom-dot" aria-hidden="true"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <div class="help-sections">
+        <p data-text="helpPlay"></p>
+        <p data-text="helpModes"></p>
+        <p data-text="helpChallenge"></p>
+        <p data-text="helpUndo"></p>
+        <p data-text="helpEval"></p>
+        <p data-text="helpCrypto"></p>
+        <p data-text="helpLeisure"></p>
+      </div>
+
+    <p data-text="fixedVersion"></p>
+
+      <footer class="help-footer">
+        <p data-text="author"></p>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=cheat&amp;v=v004&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / suggestion / wish</a>
+        <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
+      </footer>
+    </div>
+  </dialog>
+
   <!-- Undo Request Modal (Human-to-Human consent rule) -->
   <dialog id="undoReqDialog" class="modal-dialog" aria-labelledby="undoReqTitle">
     <h2 id="undoReqTitle" data-text="undoRequestTitle">Undo request</h2>
@@ -1054,7 +1266,8 @@ html[dir="rtl"] .result-close-btn {
           </select>
         </div>
         <div id="p2pLobbyBox" class="p2p-box" hidden>
-          <p class="hint-note" data-text="p2pCryptoNote">Zero-trust Mental Poker (SRA): played cards stay ciphertext until someone calls Bluff!</p>
+          <h4 class="p2p-lobby-title" data-text="p2pLobbyTitle">Online Lobby</h4>
+          <p class="hint-note" data-text="p2pCryptoNote">Mental Poker (SRA): played cards stay ciphertext until someone calls Bluff!</p>
           <div class="p2p-row">
             <button id="createRoomBtn" type="button" class="act-btn primary" data-text="createRoom">Create Room</button>
             <input id="joinRoomInput" class="text-input room-input" type="text" maxlength="4" placeholder="ABCD" aria-label="Room code">
@@ -1166,69 +1379,6 @@ html[dir="rtl"] .result-close-btn {
     </div>
   </dialog>
 
-  <!-- Help Dialog (?) -->
-  <dialog id="helpDialog" class="modal-dialog wide" aria-labelledby="guide">
-    <div class="dialog-head">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" type="button" class="icon-btn dialog-close" data-close="helpDialog" aria-label="Close">×</button>
-    </div>
-    <div class="dialog-scroll help-body">
-      <section class="help-pref">
-        <h3 data-text="appearance">Appearance</h3>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="feltTheme">Table felt</span>
-            <select id="helpFeltSelect" class="ctrl-select">
-              <option value="pine" data-text="feltPine">Pine Green</option>
-              <option value="linen" data-text="feltLinen">Warm Linen</option>
-              <option value="navy" data-text="feltNavy">Deep Navy</option>
-              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="helpFourColor" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
-        </div>
-      </section>
-
-      <div class="help-sections">
-        <p data-text="helpPlay"></p>
-        <p data-text="helpModes"></p>
-        <p data-text="helpChallenge"></p>
-        <p data-text="helpUndo"></p>
-        <p data-text="helpEval"></p>
-        <p data-text="helpCrypto"></p>
-        <p data-text="helpLeisure"></p>
-      </div>
-
-    <p data-text="fixedVersion"></p>
-
-      <footer class="help-footer">
-        <p data-text="author"></p>
-        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
-
-Copyright (c) 2026 TaiOne
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.</pre></details>
-        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=cheat&amp;v=v003&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / suggestion / wish</a>
-        <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
-      </footer>
-    </div>
-  </dialog>
-
   <!-- Fatal Error Escape Hatch -->
   <div id="fatalOverlay" class="fatal-overlay" hidden role="alert">
     <div class="curtain-box">
@@ -1244,7 +1394,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 /* Cheat Bluff Poker (吹牛) — 18-language dictionary & BCP-47 detector. MIT License (c) 2026 TaiOne. */
@@ -2281,6 +2431,12 @@ const RELEASE = 'v003';
   }
 
   root.LANG_NAMES = LANG_NAMES;
+
+/* R163 + Lobby + Resizer i18n */
+for (const [__l, __e] of Object.entries({"en":{"p2pLobbyTitle":"Online Lobby","shellTheme":"Background & panel eye-care tint","shellWarm":"Warm Cream","shellParchment":"Soft Parchment","shellMoss":"Forest Mist","shellStone":"Stone Gray","shellPineDark":"Pine Ink","shellWalnut":"Walnut Dark","shellCustom":"Custom color","resizerLabel":"Drag to resize side panel · Double-click to reset"},"zh-TW":{"p2pLobbyTitle":"連線大廳","shellTheme":"背景與功能區護眼配色","shellWarm":"暖米白","shellParchment":"柔暖羊皮紙","shellMoss":"森霧淺綠","shellStone":"霧石淺灰","shellPineDark":"松林深墨","shellWalnut":"胡桃暗木","shellCustom":"自訂色票","resizerLabel":"拖拉調整側欄寬度 · 雙擊還原預設"},"zh-CN":{"p2pLobbyTitle":"联机大厅","shellTheme":"背景与功能区护眼配色","shellWarm":"暖米白","shellParchment":"柔暖羊皮纸","shellMoss":"森雾浅绿","shellStone":"雾石浅灰","shellPineDark":"松林深墨","shellWalnut":"胡桃暗木","shellCustom":"自定义色板","resizerLabel":"拖动调整侧栏宽度 · 双击还原默认"},"ja":{"p2pLobbyTitle":"オンラインロビー","shellTheme":"背景・パネルの目に優しい配色","shellWarm":"ウォームクリーム","shellParchment":"ソフトパーチメント","shellMoss":"フォレストミスト","shellStone":"ストーングレー","shellPineDark":"パインインク","shellWalnut":"ウォールナット暗木","shellCustom":"カスタム色","resizerLabel":"ドラッグで幅を調整・ダブルクリックでリセット"},"ko":{"p2pLobbyTitle":"온라인 로비","shellTheme":"배경 및 패널 눈 보호 색상","shellWarm":"웜 크림","shellParchment":"소프트 양피지","shellMoss":"포레스트 미스트","shellStone":"스톤 그레이","shellPineDark":"파인 잉크","shellWalnut":"월넛 다크","shellCustom":"사용자 지정 색상","resizerLabel":"드래그하여 너비 조정 · 두 번 클릭해 초기화"},"es":{"p2pLobbyTitle":"Sala en línea","shellTheme":"Tono suave para fondo y paneles","shellWarm":"Crema cálido","shellParchment":"Pergamino suave","shellMoss":"Niebla bosque","shellStone":"Gris piedra","shellPineDark":"Tinta pino","shellWalnut":"Nogal oscuro","shellCustom":"Color personalizado","resizerLabel":"Arrastra para ajustar · Doble clic para restablecer"},"pt":{"p2pLobbyTitle":"Lobby Online","shellTheme":"Tom confortável de fundo e painéis","shellWarm":"Creme quente","shellParchment":"Pergaminho suave","shellMoss":"Névoa floresta","shellStone":"Cinza pedra","shellPineDark":"Tinta pinho","shellWalnut":"Nogueira escura","shellCustom":"Cor personalizada","resizerLabel":"Arraste para ajustar · Clique duplo para redefinir"},"fr":{"p2pLobbyTitle":"Salon en ligne","shellTheme":"Teinte reposante (fond et panneaux)","shellWarm":"Crème chaude","shellParchment":"Parchemin doux","shellMoss":"Brume forêt","shellStone":"Gris pierre","shellPineDark":"Encre pin","shellWalnut":"Noyer sombre","shellCustom":"Couleur personnalisée","resizerLabel":"Glisser pour redimensionner · Double-clic pour réinitialiser"},"de":{"p2pLobbyTitle":"Online-Lobby","shellTheme":"Augenschonender Hintergrundton","shellWarm":"Warmes Creme","shellParchment":"Sanftes Pergament","shellMoss":"Waldnebel","shellStone":"Steingrau","shellPineDark":"Kieferntinte","shellWalnut":"Walnuss Dunkel","shellCustom":"Eigene Farbe","resizerLabel":"Ziehen zum Ändern · Doppelklick zum Zurücksetzen"},"it":{"p2pLobbyTitle":"Lobby online","shellTheme":"Tinta riposante sfondo e pannelli","shellWarm":"Crema caldo","shellParchment":"Pergamena morbida","shellMoss":"Nebbia bosco","shellStone":"Grigio pietra","shellPineDark":"Inchiostro pino","shellWalnut":"Noce scuro","shellCustom":"Colore personalizzato","resizerLabel":"Trascina per ridimensionare · Doppio clic per ripristinare"},"ru":{"p2pLobbyTitle":"Онлайн-лобби","shellTheme":"Комфортный оттенок фона и панелей","shellWarm":"Тёплый крем","shellParchment":"Мягкий пергамент","shellMoss":"Лесной туман","shellStone":"Каменный серый","shellPineDark":"Хвойная тьма","shellWalnut":"Тёмный орех","shellCustom":"Свой цвет","resizerLabel":"Тяните для изменения ширины · Двойной клик для сброса"},"tr":{"p2pLobbyTitle":"Çevrimiçi Lobi","shellTheme":"Göz yormayan arka plan ve panel tonu","shellWarm":"Sıcak Krem","shellParchment":"Yumuşak Parşömen","shellMoss":"Orman Sisi","shellStone":"Taş Grisi","shellPineDark":"Çam Mürekkebi","shellWalnut":"Koyu Ceviz","shellCustom":"Özel renk","resizerLabel":"Genişletmek için sürükleyin · Sıfırlamak için çift tıklayın"},"ar":{"p2pLobbyTitle":"غرفة اللعب عبر الإنترنت","shellTheme":"لون مريح للعين للخلفية واللوحات","shellWarm":"كريمي دافئ","shellParchment":"رقّ ناعم","shellMoss":"ضباب الغابة","shellStone":"رمادي حجري","shellPineDark":"حبر الصنوبر","shellWalnut":"جوز داكن","shellCustom":"لون مخصص","resizerLabel":"اسحب لتغيير العرض · نقر مزدوج لإعادة الضبط"},"hi":{"p2pLobbyTitle":"ऑनलाइन लॉबी","shellTheme":"आँखों के लिए आरामदेह पृष्ठभूमि रंग","shellWarm":"वॉर्म क्रीम","shellParchment":"सॉफ़्ट पार्चमेंट","shellMoss":"फ़ॉरेस्ट मिस्ट","shellStone":"स्टोन ग्रे","shellPineDark":"पाइन इंक","shellWalnut":"डार्क वॉलनट","shellCustom":"कस्टम रंग","resizerLabel":"चौड़ाई बदलने के लिए खींचें · रीसेट के लिए डबल-क्लिक करें"},"bn":{"p2pLobbyTitle":"অনলাইন লবি","shellTheme":"চোখ-আরামদায়ক পটভূমি ও প্যানেল রং","shellWarm":"ওয়ার্ম ক্রিম","shellParchment":"সফট পার্চমেন্ট","shellMoss":"ফরেস্ট মিস্ট","shellStone":"স্টোন গ্রে","shellPineDark":"পাইন ইঙ্ক","shellWalnut":"ডার্ক ওয়ালনাট","shellCustom":"কাস্টম রং","resizerLabel":"প্রস্থ বদলাতে টানুন · রিসেট করতে ডাবল-ক্লিক করুন"},"id":{"p2pLobbyTitle":"Lobi Online","shellTheme":"Warna latar & panel ramah mata","shellWarm":"Krem Hangat","shellParchment":"Perkamen Lembut","shellMoss":"Kabut Hutan","shellStone":"Abu Batu","shellPineDark":"Tinta Pinus","shellWalnut":"Kenari Gelap","shellCustom":"Warna kustom","resizerLabel":"Seret untuk ubah lebar · Klik ganda untuk reset"},"vi":{"p2pLobbyTitle":"Sảnh trực tuyến","shellTheme":"Tông màu dịu mắt nền & bảng điều khiển","shellWarm":"Kem ấm","shellParchment":"Giấy da dịu","shellMoss":"Sương rừng","shellStone":"Xám đá","shellPineDark":"Mực thông","shellWalnut":"Óc chó tối","shellCustom":"Màu tùy chỉnh","resizerLabel":"Kéo để đổi độ rộng · Nhấp đúp để đặt lại"},"th":{"p2pLobbyTitle":"ล็อบบี้ออนไลน์","shellTheme":"โทนสีพื้นหลังและแผงถนอมสายตา","shellWarm":"ครีมอุ่น","shellParchment":"กระดาษไขนุ่ม","shellMoss":"หมอกป่า","shellStone":"เทาหิน","shellPineDark":"หมึกสน","shellWalnut":"วอลนัตเข้ม","shellCustom":"สีกำหนดเอง","resizerLabel":"ลากเพื่อปรับความกว้าง · ดับเบิลคลิกเพื่อรีเซ็ต"}})) {
+  if (messages[__l]) Object.assign(messages[__l], __e);
+}
+
   root.messages = messages;
   root.detectLanguage = detectLanguage;
   if (typeof module !== 'undefined' && module.exports) {
@@ -5509,6 +5665,9 @@ const RELEASE = 'v003';
   const prefs = Object.assign({
     schemaVersion: 1,
     felt: 'pine',
+    shellTheme: 'warm',
+    shellCustomColor: '#e6dfd3',
+    sideW: null,
     fourColor: false,
     sortBySuit: false,
     aiLevel: 4,
@@ -5517,6 +5676,9 @@ const RELEASE = 'v003';
     assistPolicy: 'off'
   }, loadJSON(STORAGE_PREFS, {}));
   prefs.rules = C.normalizeRules(prefs.rules);
+  if (typeof prefs.shellTheme !== 'string') prefs.shellTheme = 'warm';
+  if (!/^#[0-9a-f]{6}$/i.test(String(prefs.shellCustomColor || ''))) prefs.shellCustomColor = '#e6dfd3';
+  if (!Number.isFinite(Number(prefs.sideW)) || Number(prefs.sideW) < 300) prefs.sideW = null;
 
   const app = {
     lang: 'en',
@@ -5574,7 +5736,7 @@ const RELEASE = 'v003';
 
   function t(key, vars) {
     const dict = window.messages[app.lang] || window.messages.en;
-    let str = dict[key] !== undefined ? dict[key] : (window.messages.en[key] || key);
+    let str = dict[key] !== undefined ? dict[key] : (window.messages.en[key] || '');
     if (vars) {
       for (const [k, v] of Object.entries(vars)) {
         str = str.replaceAll('{' + k + '}', String(v));
@@ -5591,14 +5753,157 @@ const RELEASE = 'v003';
     if (toastTimer) clearTimeout(toastTimer);
     try {
       if (typeof node.showPopover === 'function') node.showPopover();
-      else node.hidden = false;
-    } catch { node.hidden = false; }
+      else node.classList.add('show');
+    } catch { node.classList.add('show'); }
     toastTimer = setTimeout(() => {
       try {
         if (typeof node.hidePopover === 'function') node.hidePopover();
-        else node.hidden = true;
-      } catch { node.hidden = true; }
+        else node.classList.remove('show');
+      } catch { node.classList.remove('show'); }
     }, 1850);
+  }
+
+  const SHELL_PRESETS = {
+    warm: { tone: 'light', bg: '#f4f1e8' },
+    parchment: { tone: 'light', bg: '#ded8ca' },
+    moss: { tone: 'light', bg: '#d1ddd5' },
+    stone: { tone: 'light', bg: '#d7dcd9' },
+    pineDark: { tone: 'dark', bg: '#17211d' },
+    walnut: { tone: 'dark', bg: '#1e1b18' }
+  };
+  const SHELL_CUSTOM_VARS = ['--bg', '--surface', '--surface-2', '--line', '--ink', '--muted', '--accent', '--accent-ink', '--danger'];
+  function parseHexColor(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+    if (!m) return null;
+    const v = parseInt(m[1], 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+  function rgbToHex(rgb) {
+    return '#' + rgb.map(n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join('');
+  }
+  function mixRgb(a, b, ratio) {
+    return [a[0] + (b[0] - a[0]) * ratio, a[1] + (b[1] - a[1]) * ratio, a[2] + (b[2] - a[2]) * ratio];
+  }
+  function relLum(rgb) {
+    const f = c => {
+      const s = c / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
+  }
+  function contrastRatio(a, b) {
+    const l1 = relLum(a), l2 = relLum(b);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+  function applyShellTheme() {
+    const root = document.documentElement;
+    const theme = prefs.shellTheme || 'warm';
+    const customHex = parseHexColor(prefs.shellCustomColor) ? prefs.shellCustomColor : '#e6dfd3';
+    for (const v of SHELL_CUSTOM_VARS) root.style.removeProperty(v);
+    let metaBg = '#f4f1e8';
+    if (theme === 'custom') {
+      const bg = parseHexColor(customHex);
+      const isDark = relLum(bg) < 0.25;
+      const white = [255, 255, 255], black = [0, 0, 0];
+      const surface = isDark ? mixRgb(bg, white, 0.065) : mixRgb(bg, white, relLum(bg) > 0.78 ? 0.55 : 0.28);
+      const surface2 = isDark ? mixRgb(bg, white, 0.13) : mixRgb(bg, black, 0.075);
+      const line = isDark ? mixRgb(bg, white, 0.26) : mixRgb(bg, black, 0.18);
+      let ink = isDark ? [237, 244, 240] : [22, 24, 21];
+      if (contrastRatio(ink, bg) < 7 || contrastRatio(ink, surface) < 7) {
+        ink = contrastRatio(white, bg) >= contrastRatio(black, bg) ? white : black;
+      }
+      const tone = relLum(ink) > 0.5 ? 'dark' : 'light';
+      let muted = mixRgb(ink, surface, 0.28);
+      if (contrastRatio(muted, surface) < 4.8) muted = mixRgb(ink, surface, 0.16);
+      root.dataset.shell = 'custom';
+      root.dataset.themeTone = tone;
+      root.style.setProperty('--bg', rgbToHex(bg));
+      root.style.setProperty('--surface', rgbToHex(surface));
+      root.style.setProperty('--surface-2', rgbToHex(surface2));
+      root.style.setProperty('--line', rgbToHex(line));
+      root.style.setProperty('--ink', rgbToHex(ink));
+      root.style.setProperty('--muted', rgbToHex(muted));
+      root.style.setProperty('--accent', tone === 'dark' ? '#83d4ad' : '#254a3c');
+      root.style.setProperty('--accent-ink', tone === 'dark' ? '#102019' : '#f7f9f8');
+      root.style.setProperty('--danger', tone === 'dark' ? '#ff8a80' : '#a8261c');
+      metaBg = rgbToHex(bg);
+    } else {
+      const preset = SHELL_PRESETS[theme] || SHELL_PRESETS.warm;
+      root.dataset.shell = SHELL_PRESETS[theme] ? theme : 'warm';
+      root.dataset.themeTone = preset.tone;
+      metaBg = preset.bg;
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', metaBg);
+    const activeKey = theme === 'custom' ? 'custom' : (SHELL_PRESETS[theme] ? theme : 'warm');
+    document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
+      const on = btn.dataset.swatch === activeKey;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-checked', String(on));
+    });
+    const customWrap = el('helpShellColor')?.closest('.shell-swatch-custom');
+    if (customWrap) customWrap.classList.toggle('active', activeKey === 'custom');
+    const customInp = el('helpShellColor');
+    if (customInp) customInp.value = customHex;
+  }
+  function trackerSuitColor(suit) {
+    if (prefs.fourColor) {
+      return ['var(--suit-club)', 'var(--suit-diamond)', 'var(--suit-red)', 'var(--suit-black)'][suit];
+    }
+    return suit === 1 || suit === 2 ? 'var(--suit-red)' : 'var(--suit-black)';
+  }
+  function maxSideW() {
+    return Math.max(300, Math.min(640, Math.floor(window.innerWidth * 0.5)));
+  }
+  function applySideW() {
+    const shell = document.querySelector('.app-shell');
+    const resizer = el('paneResizer');
+    if (!shell) return;
+    if (prefs.sideW == null) {
+      shell.style.removeProperty('--side-w');
+      if (resizer) { resizer.setAttribute('aria-valuenow', '336'); resizer.setAttribute('aria-valuemax', String(maxSideW())); }
+      return;
+    }
+    const w = Math.max(300, Math.min(maxSideW(), Math.round(prefs.sideW)));
+    shell.style.setProperty('--side-w', w + 'px');
+    if (resizer) { resizer.setAttribute('aria-valuenow', String(w)); resizer.setAttribute('aria-valuemax', String(maxSideW())); }
+  }
+  function initPaneResizer() {
+    const resizer = el('paneResizer');
+    if (!resizer) return;
+    let dragging = false;
+    resizer.addEventListener('pointerdown', e => {
+      if (window.innerWidth < 960) return;
+      dragging = true;
+      resizer.classList.add('dragging');
+      try { resizer.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+      e.preventDefault();
+    });
+    resizer.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      prefs.sideW = Math.max(300, Math.min(maxSideW(), Math.round(window.innerWidth - e.clientX - 12)));
+      applySideW();
+    });
+    const stopDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      resizer.classList.remove('dragging');
+      savePrefs();
+    };
+    resizer.addEventListener('pointerup', stopDrag);
+    resizer.addEventListener('pointercancel', stopDrag);
+    resizer.addEventListener('dblclick', () => { prefs.sideW = null; applySideW(); savePrefs(); });
+    resizer.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        const cur = prefs.sideW != null ? prefs.sideW : 336;
+        prefs.sideW = Math.max(300, Math.min(maxSideW(), cur + (e.key === 'ArrowLeft' ? 16 : -16)));
+        applySideW(); savePrefs(); e.preventDefault();
+      } else if (e.key === 'Home') {
+        prefs.sideW = null; applySideW(); savePrefs(); e.preventDefault();
+      }
+    });
+    window.addEventListener('resize', applySideW);
+    applySideW();
   }
 
   function seatLabel(seat) {
@@ -5690,6 +5995,20 @@ const RELEASE = 'v003';
       const autoOpt = langSel.querySelector('option[value="auto"]');
       if (autoOpt) autoOpt.textContent = t('autoLang');
     }
+    const swatchKeys = { warm: 'shellWarm', parchment: 'shellParchment', moss: 'shellMoss', stone: 'shellStone', pineDark: 'shellPineDark', walnut: 'shellWalnut' };
+    document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
+      const label = t(swatchKeys[btn.dataset.swatch] || 'shellWarm');
+      if (label) { btn.setAttribute('aria-label', label); btn.title = label; }
+    });
+    const shellGrp = el('helpShellSwatches');
+    if (shellGrp && t('shellTheme')) shellGrp.setAttribute('aria-label', t('shellTheme'));
+    const customLabel = el('helpShellColor')?.closest('.shell-swatch-custom');
+    if (customLabel && t('shellCustom')) customLabel.title = t('shellCustom');
+    const customInp = el('helpShellColor');
+    if (customInp && t('shellCustom')) customInp.setAttribute('aria-label', t('shellCustom'));
+    const resizer = el('paneResizer');
+    if (resizer && t('resizerLabel')) { resizer.setAttribute('aria-label', t('resizerLabel')); resizer.title = t('resizerLabel'); }
+    applyShellTheme();
     updateFeedbackLink();
     renderAll();
   }
@@ -6495,7 +6814,7 @@ const RELEASE = 'v003';
       row.className = 'dm-row';
       const sLbl = document.createElement('span');
       sLbl.className = 'dm-suit';
-      sLbl.style.color = PC.suitColor(suit, prefs.fourColor);
+      sLbl.style.color = trackerSuitColor(suit);
       sLbl.textContent = PC.SUIT_SYMBOLS[suit];
       row.append(sLbl);
       for (let f = 0; f < 13; f++) {
@@ -7524,6 +7843,22 @@ const RELEASE = 'v003';
     // Appearance sync (Help dialog only)
     el('helpFeltSelect').onchange = ev => { applyFelt(ev.target.value); savePrefs(); };
     el('helpFourColor').onchange = ev => syncFourColor(ev.target.checked);
+    document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
+      btn.onclick = () => {
+        prefs.shellTheme = btn.dataset.swatch;
+        savePrefs();
+        applyShellTheme();
+      };
+    });
+    if (el('helpShellColor')) {
+      el('helpShellColor').oninput = ev => {
+        prefs.shellTheme = 'custom';
+        prefs.shellCustomColor = ev.target.value;
+        savePrefs();
+        applyShellTheme();
+      };
+    }
+    initPaneResizer();
 
     // Tabs
     for (const btn of document.querySelectorAll('.tab-btn')) {
