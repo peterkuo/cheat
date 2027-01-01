@@ -153,7 +153,7 @@ try {
       claimCells: document.querySelectorAll('#claimCounterGrid .cc-cell').length,
       undoText: document.getElementById('undoBtn')?.textContent,
       fwdText: document.getElementById('redoBtn')?.textContent,
-      moreAppsHref: document.getElementById('moreAppsLink')?.getAttribute('href'),
+      moreAppsHref: document.getElementById('moreApps')?.getAttribute('href'),
       feedbackHref: document.getElementById('feedbackLink')?.getAttribute('href')
     };
   })()`);

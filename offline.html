@@ -896,7 +896,10 @@ html[dir="rtl"] .result-close-btn {
   .tool-btn { padding: 0 5px; font-size: 0.69rem; }
   .sb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-</style>
+
+#sortBtn{min-height:44px}
+
+.recent-seat-plays{display:none;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:4px}.rsp-item{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:10px;background:var(--felt-chip);border:2px solid transparent;font-size:.74rem;transition:opacity .18s}.rsp-item.is-latest{border-color:#f0c969;opacity:1}.rsp-item.is-older{opacity:.72}.rsp-name{font-weight:700;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rsp-backs{display:inline-flex;align-items:center}.rsp-claim{font-weight:800;font-variant-numeric:tabular-nums}.rsp-tag{font-weight:700;color:var(--felt-muted)}.table-felt[data-ai-waiting="1"]{cursor:pointer}@media(min-width:960px){.recent-seat-plays:not(:empty){display:flex}}</style>
 </head>
 <body>
   <div class="app-shell">
@@ -983,6 +986,8 @@ html[dir="rtl"] .result-close-btn {
                 <div id="claimAlert" class="claim-alert" hidden></div>
               </div>
             </div>
+
+            <div id="recentSeatPlays" class="recent-seat-plays" aria-label="Recent claims by seat"></div>
 
             <!-- Challenge Flip Reveal Strip -->
             <div id="revealStrip" class="reveal-strip" hidden role="region" aria-live="polite" aria-label="Bluff reveal">
@@ -1172,6 +1177,13 @@ html[dir="rtl"] .result-close-btn {
               <option value="dark" data-text="feltDark">Low-Glare Dark</option>
             </select>
           </label>
+          <label class="field-check"><span data-text="aiSpeed">AI speed</span>
+            <select id="helpAiSpeedSelect" class="ctrl-select">
+              <option value="slow" data-text="speedSlow">Slow (1.4s)</option>
+              <option value="normal" data-text="speedNormal">Normal (0.9s)</option>
+              <option value="fast" data-text="speedFast">Fast (0.45s)</option>
+            </select>
+          </label>
           <label class="switch-row"><input id="helpFourColor" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
         </div>
         <div class="shell-theme-group">
@@ -1227,7 +1239,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
         <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=cheat&amp;v=v004&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / suggestion / wish</a>
-        <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
+        <a id="moreApps" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>
   </dialog>
@@ -1394,7 +1406,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v004';
+const RELEASE = 'v005';
 </script>
 <script>
 /* Cheat Bluff Poker (吹牛) — 18-language dictionary & BCP-47 detector. MIT License (c) 2026 TaiOne. */
@@ -1568,6 +1580,10 @@ const RELEASE = 'v004';
     feltLinen: 'Warm Linen',
     feltNavy: 'Deep Navy',
     feltDark: 'Low-Glare Dark',
+    aiSpeed: 'AI speed',
+    speedSlow: 'Slow (1.4s)',
+    speedNormal: 'Normal (0.9s)',
+    speedFast: 'Fast (0.45s)',
     fourColor: '4-Color suits (colorblind-friendly)',
     applyStart: 'Apply & Start',
     cancel: 'Cancel',
@@ -1825,6 +1841,10 @@ const RELEASE = 'v004';
     feltLinen: '暖麻米',
     feltNavy: '深海軍藍',
     feltDark: '低對比暗色',
+    aiSpeed: '電腦出牌速度',
+    speedSlow: '慢（1.4秒）',
+    speedNormal: '適中（0.9秒）',
+    speedFast: '快（0.45秒）',
     fourColor: '四色花色（色盲友善）',
     applyStart: '套用並開局',
     cancel: '取消',
@@ -2076,6 +2096,10 @@ const RELEASE = 'v004';
     feltLinen: '暖麻米',
     feltNavy: '深海军蓝',
     feltDark: '低对比暗色',
+    aiSpeed: '电脑出牌速度',
+    speedSlow: '慢（1.4秒）',
+    speedNormal: '适中（0.9秒）',
+    speedFast: '快（0.45秒）',
     fourColor: '四色花色（色盲友善）',
     applyStart: '应用并开局',
     cancel: '取消',
@@ -6042,6 +6066,7 @@ for (const [__l, __e] of Object.entries({"en":{"p2pLobbyTitle":"Online Lobby","s
     const ok = ['pine', 'linen', 'navy', 'dark'].includes(felt) ? felt : 'pine';
     document.documentElement.dataset.felt = ok;
     if (el('helpFeltSelect')) el('helpFeltSelect').value = ok;
+    if (el('helpAiSpeedSelect')) el('helpAiSpeedSelect').value = prefs.aiSpeed || 'normal';
   }
 
   function syncFourColor(on) {
@@ -6051,9 +6076,38 @@ for (const [__l, __e] of Object.entries({"en":{"p2pLobbyTitle":"Online Lobby","s
     renderAll();
   }
 
+  const AI_SPEED_MS = {
+    slow:   { play: 1400, check: 950 },
+    normal: { play: 900,  check: 650 },
+    fast:   { play: 450,  check: 320 }
+  };
+  function currentSpeedTiming() {
+    return AI_SPEED_MS[prefs.aiSpeed] || AI_SPEED_MS.normal;
+  }
+  function setAiWaitingFlag(waiting) {
+    const felt = document.querySelector('.table-felt');
+    if (!felt) return;
+    if (waiting) felt.dataset.aiWaiting = '1';
+    else delete felt.dataset.aiWaiting;
+  }
+  function flushPendingPacing() {
+    if (app.aiTimer && app.aiPendingRun) {
+      const fn = app.aiPendingRun;
+      clearTimeout(app.aiTimer);
+      app.aiTimer = null;
+      app.aiPendingRun = null;
+      setAiWaitingFlag(false);
+      fn();
+      return true;
+    }
+    return false;
+  }
+
   // ---- Game Lifecycle ----
   function clearTimers() {
     if (app.aiTimer) { clearTimeout(app.aiTimer); app.aiTimer = null; }
+    app.aiPendingRun = null;
+    setAiWaitingFlag(false);
     if (app.revealTimer) { clearTimeout(app.revealTimer); app.revealTimer = null; }
   }
 
@@ -6299,16 +6353,22 @@ for (const [__l, __e] of Object.entries({"en":{"p2pLobbyTitle":"Online Lobby","s
 
   function scheduleNextAutoStep() {
     if (app.aiTimer) { clearTimeout(app.aiTimer); app.aiTimer = null; }
+    app.aiPendingRun = null;
+    setAiWaitingFlag(false);
     if (!app.state || app.state.phase === 'ended') return;
     if (app.playMode === 'p2p' && !app.isP2PHost) return;
 
     const active = C.activeSeatForState(app.state);
     if (active < 0) return;
     if (app.aiSeats[active]) {
-      const delay = app.state.phase === 'playing' ? 420 : 280;
+      const timing = currentSpeedTiming();
+      const delay = app.state.phase === 'playing' ? timing.play : timing.check;
       const expectedEpoch = app.state.controllerEpoch || 0;
       const expectedTurnNo = app.state.turnNo;
-      app.aiTimer = setTimeout(() => {
+      const runMove = () => {
+        app.aiTimer = null;
+        app.aiPendingRun = null;
+        setAiWaitingFlag(false);
         if (!app.state || app.state.phase === 'ended') return;
         if ((app.state.controllerEpoch || 0) !== expectedEpoch || app.state.turnNo !== expectedTurnNo) return;
         const curActive = C.activeSeatForState(app.state);
@@ -6318,7 +6378,10 @@ for (const [__l, __e] of Object.entries({"en":{"p2pLobbyTitle":"Online Lobby","s
         const act = AI.chooseAction(vis, lv, app.state.seed + app.state.turnNo * 31);
         act.controllerEpoch = expectedEpoch;
         commitAction(act, false);
-      }, delay);
+      };
+      app.aiPendingRun = runMove;
+      setAiWaitingFlag(true);
+      app.aiTimer = setTimeout(runMove, delay);
     }
   }
 
@@ -6518,6 +6581,56 @@ for (const [__l, __e] of Object.entries({"en":{"p2pLobbyTitle":"Online Lobby","s
       claimBig.textContent = t('leadFree');
       claimBy.textContent = '';
       claimAlert.hidden = true;
+    }
+
+    const recentBox = el('recentSeatPlays');
+    if (recentBox) {
+      recentBox.replaceChildren();
+      const lastBySeat = new Map();
+      let latestSeat = -1;
+      const logItems = Array.isArray(vis.log) ? vis.log : [];
+      for (let i = logItems.length - 1; i >= 0; i--) {
+        const ev = logItems[i];
+        if (!ev) continue;
+        if (ev.type === 'challenge' || ev.type === 'burn') break;
+        if (ev.type === 'play' || ev.type === 'pass') {
+          if (!lastBySeat.has(ev.seat)) lastBySeat.set(ev.seat, ev);
+          if (latestSeat === -1 && ev.type === 'play') latestSeat = ev.seat;
+        }
+      }
+      if (lastBySeat.size > 0) {
+        const pc = st.rules.playerCount || 4;
+        for (let s = 0; s < pc; s++) {
+          const ev = lastBySeat.get(s);
+          if (!ev) continue;
+          const cell = document.createElement('div');
+          cell.className = 'rsp-item ' + (s === latestSeat ? 'is-latest' : 'is-older');
+          const lbl = document.createElement('span');
+          lbl.className = 'rsp-name';
+          lbl.textContent = seatLabel(s);
+          cell.append(lbl);
+          if (ev.type === 'play') {
+            const backs = document.createElement('span');
+            backs.className = 'rsp-backs';
+            const n = Math.min(ev.count || 1, 4);
+            for (let k = 0; k < n; k++) {
+              const b = document.createElement('span');
+              b.className = 'pcard-mini-back';
+              backs.append(b);
+            }
+            const tag = document.createElement('span');
+            tag.className = 'rsp-claim';
+            tag.textContent = t('claimSummary', { n: ev.count, r: C.rankLabel(ev.rank) });
+            cell.append(backs, tag);
+          } else {
+            const tag = document.createElement('span');
+            tag.className = 'rsp-tag';
+            tag.textContent = t('actPass');
+            cell.append(tag);
+          }
+          recentBox.append(cell);
+        }
+      }
     }
 
     // Turn banner
@@ -7233,11 +7346,9 @@ for (const [__l, __e] of Object.entries({"en":{"p2pLobbyTitle":"Online Lobby","s
 
   async function copyTextSafe(text) {
     try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(text);
-        showToast(t('copied'));
-        return true;
-      }
+      await copyWithFallback(text);
+      showToast(t('copied'));
+      return true;
     } catch { /* fallback below */ }
     showToast(t('copyFailed'));
     return false;
@@ -7842,6 +7953,16 @@ for (const [__l, __e] of Object.entries({"en":{"p2pLobbyTitle":"Online Lobby","s
 
     // Appearance sync (Help dialog only)
     el('helpFeltSelect').onchange = ev => { applyFelt(ev.target.value); savePrefs(); };
+    if (el('helpAiSpeedSelect')) {
+      el('helpAiSpeedSelect').onchange = ev => { prefs.aiSpeed = ev.target.value; savePrefs(); };
+    }
+    const feltArea = document.querySelector('.table-felt');
+    if (feltArea) {
+      feltArea.addEventListener('click', ev => {
+        if (ev.target.closest('button, a, select, input, .player-hand, .round-result')) return;
+        flushPendingPacing();
+      });
+    }
     el('helpFourColor').onchange = ev => syncFourColor(ev.target.checked);
     document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
       btn.onclick = () => {
@@ -8001,6 +8122,29 @@ for (const [__l, __e] of Object.entries({"en":{"p2pLobbyTitle":"Online Lobby","s
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();
 })();
+
+async function copyWithFallback(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return;
+  } catch {
+    // Clipboard access can be unavailable even on a secure origin.
+  }
+  const active = document.activeElement;
+  const field = document.createElement('textarea');
+  field.readOnly = true;
+  field.value = text;
+  field.style.cssText = 'position:fixed;inset:0 auto auto 0;opacity:0;font-size:16px';
+  (active?.closest('dialog[open]') || document.body).append(field);
+  try {
+    field.focus({ preventScroll: true });
+    field.select();
+    if (!document.execCommand('copy')) throw new Error('Copy unavailable');
+  } finally {
+    field.remove();
+    active?.focus({ preventScroll: true });
+  }
+}
 </script>
 </body>
 </html>

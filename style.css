@@ -882,3 +882,7 @@ html[dir="rtl"] .result-close-btn {
   .tool-btn { padding: 0 5px; font-size: 0.69rem; }
   .sb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+#sortBtn{min-height:44px}
+
+.recent-seat-plays{display:none;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:4px}.rsp-item{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:10px;background:var(--felt-chip);border:2px solid transparent;font-size:.74rem;transition:opacity .18s}.rsp-item.is-latest{border-color:#f0c969;opacity:1}.rsp-item.is-older{opacity:.72}.rsp-name{font-weight:700;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rsp-backs{display:inline-flex;align-items:center}.rsp-claim{font-weight:800;font-variant-numeric:tabular-nums}.rsp-tag{font-weight:700;color:var(--felt-muted)}.table-felt[data-ai-waiting="1"]{cursor:pointer}@media(min-width:960px){.recent-seat-plays:not(:empty){display:flex}}
